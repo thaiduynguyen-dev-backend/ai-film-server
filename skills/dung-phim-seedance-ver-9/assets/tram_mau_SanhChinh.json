@@ -1,0 +1,9 @@
+[
+ {"ten":"SanhChinhTrai","cam":[4.6,0.0],"look":[-5.0,0.0],"cao":"mắt","mo_ta":"the wall with the fireplace and the bronze pendulum clock above it"},
+ {"ten":"SanhChinhPhai","cam":[-4.6,0.0],"look":[5.0,0.0],"cao":"mắt","mo_ta":"the wall with the arched windows and the black velvet drapes"},
+ {"ten":"SanhChinhCua","cam":[0.0,-7.0],"look":[0.0,7.5],"cao":"mắt","mo_ta":"the hall with the dark corridor wall and its two small sconces ahead, the fireplace on the left and the arched windows on the right"},
+ {"ten":"SanhChinhSau","cam":[0.0,7.0],"look":[0.0,-7.5],"cao":"mắt","mo_ta":"the hall with the tall double door and the two busts ahead, the arched windows on the left and the fireplace on the right"},
+ {"ten":"SanhChinhGoc","cam":[4.5,-7.0],"look":[-5.0,7.5],"cao":"mắt","mo_ta":"the hall as shown in the image from an angled viewpoint, the fireplace wall on the left","ghi_chu":"[SUY LUẬN] máy ở góc Đông Nam theo prompt ảnh; cần đối chiếu ảnh thật"},
+ {"ten":"SanhChinhSan","cam":[0.0,-7.0],"look":[0.0,7.5],"cao":"thấp","mo_ta":"the hall at floor level, the black marble floor in the foreground, the fireplace on the left and the arched windows on the right"},
+ {"ten":"SanhChinhMaster","cam":[0.0,0.0],"look":[0.0,7.5],"cao":"mắt","mo_ta":"the hall with the dark corridor wall ahead, the fireplace on the left and the arched windows on the right","ghi_chu":"máy ở tâm sảnh: không dùng khi người đứng gần tâm"}
+]

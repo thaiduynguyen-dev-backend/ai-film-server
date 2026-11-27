@@ -1,0 +1,389 @@
+{
+ "version": 1,
+ "project": "Reverse",
+ "market": "AU_MY",
+ "language": "EN",
+ "sensitivity": "VUA",
+ "n_episodes": 80,
+ "premise": {
+  "logline": "To keep her comatose mother's hospital coverage alive, Nora signs the marriage certificate meant for her stepsister and walks into the Vance manor, where a husband who pretends to be paralyzed means to break her; she turns every humiliation into leverage until his secret gives way. [ĐỀ XUẤT, chờ duyệt]",
+  "xung_dot_4_tu": "Pawn Bride Strikes Back",
+  "dong_ho_dem_nguoc": "Viện phí của MeNora bị cắt nếu không ký trước nửa đêm (T1); mỗi lần gia hạn là một thỏa thuận ngắn hạn với Damian (T2: đến hết tháng 12).",
+  "dong_ho_dem_nguoc_ngay": 30,
+  "vi_sao_khong_goi_canh_sat": "Hôn thú đã ký tự nguyện trên giấy; mọi ép buộc diễn ra dưới dạng điều khoản viện phí và hợp đồng, không có chứng cứ hình sự. [ĐỀ XUẤT]",
+  "vi_sao_phan_dien_khong_tieu_diet": "Damian cần Nora sống và im lặng để giữ vai người tàn phế và giữ cuộc hôn nhân hợp lệ; Elena cần chữ ký hợp lệ để nhận khoản payout từ Vance estate. [ĐỀ XUẤT]",
+  "cai_gia": "Nora mất tự do, sống dưới mái nhà Vance, chịu sỉ nhục, và mỗi bước phản đòn đều có nguy cơ làm mất khoản viện phí của mẹ.",
+  "vat_chung_khong_chu": "bàn chân Damian phản xạ trên bệ để chân xe lăn (mầm P-01); nhẫn bạc gia huy đầu sói NhanBac; mảnh pha lê vỡ; đồng hồ quả lắc ở tường Tây SanhChinh",
+  "ghi_chu": "Quan hệ gia đình: Nora là con gái ruột của Evelyn Miller (MeNora, đang hôn mê); Elena là mẹ kế; Vivian là con của Elena (người lẽ ra phải kết hôn với Damian). [MẶC ĐỊNH đã duyệt]"
+ },
+ "characters": {
+  "Nora": {
+   "vai_tro": "nữ chính",
+   "chinh": true,
+   "xung_dot_4_tu": "Pawn Bride Strikes Back",
+   "nhom_tuoi": "người trẻ",
+   "never_do": "không cầu xin, không rời mẹ, không ký thứ gì chưa đọc",
+   "visual_tell": "dấu cánh bướm mờ ở cổ tay trái; chân trần trong 3 tập đầu",
+   "dien_xuat": {
+    "tu_the": "lưng thẳng, cằm giữ ngang",
+    "trong_tam": "dồn ra trước khi thắng thế, lùi nhẹ khi nhường",
+    "nhip": "chậm, dứt khoát",
+    "tay_quen": "móng ngón cái bấm khớp ngón trỏ; lau lòng bàn tay vào váy",
+    "the_thuong": "bước tới một nhịp, hạ vai",
+    "the_ha": "lùi nửa bước nhưng không cúi đầu"
+   }
+  },
+  "Damian": {
+   "vai_tro": "nam chính, giả liệt",
+   "chinh": true,
+   "xung_dot_4_tu": "Kẻ giả yếu thử người",
+   "nhom_tuoi": "người trưởng thành",
+   "never_do": "không để lộ đôi chân trước tập 10",
+   "visual_tell": "găng da cừu đen cả hai tay; nhẫn bạc gia huy sói ngoài găng; xe lăn đen",
+   "dien_xuat": {
+    "tu_the": "ngồi thẳng, đầu nghiêng sang phải",
+    "trong_tam": "dựa nhẹ ra sau khi cầm quyền",
+    "nhip": "chậm, có chủ ý",
+    "tay_quen": "xoay nhẫn bạc; gõ ngón cái găng lên tay vịn; kéo găng",
+    "the_thuong": "hạ cằm, nhìn xuống",
+    "the_ha": "siết quai hàm, giữ im lặng"
+   }
+  },
+  "Baker": {
+   "vai_tro": "quản gia",
+   "chinh": true,
+   "xung_dot_4_tu": "Trung thành tuyệt đối với chủ",
+   "nhom_tuoi": "trung niên",
+   "never_do": "không bao giờ cãi lệnh chủ nhân",
+   "visual_tell": "găng cotton trắng tinh, áo đuôi tôm đen",
+   "dien_xuat": {
+    "tu_the": "đứng thẳng, hai tay chắp trước thắt lưng",
+    "trong_tam": "đều hai chân",
+    "nhip": "đúng nhịp, không thừa động tác",
+    "tay_quen": "chỉnh cổ tay áo; chắp tay chặt hơn khi căng thẳng",
+    "the_thuong": "cúi đầu một nhịp",
+    "the_ha": "mắt hạ góc 45 độ"
+   }
+  },
+  "Elena": {
+   "vai_tro": "mẹ kế, phản diện",
+   "chinh": true,
+   "xung_dot_4_tu": "Mẹ kế thao túng tiền viện phí",
+   "nhom_tuoi": "trung niên",
+   "never_do": "không tự tay làm việc bẩn",
+   "visual_tell": "mười đầu móng đỏ chót nhọn, hay chỉ vào người khác",
+   "dien_xuat": {
+    "tu_the": "hất cằm, vai mở",
+    "trong_tam": "ngả ra sau, tay chỉ",
+    "nhip": "nhanh, sắc",
+    "tay_quen": "chỉ tay móng đỏ; gõ móng lên mặt bàn",
+    "the_thuong": "nghiêng người về phía trước",
+    "the_ha": "siết quai túi"
+   }
+  },
+  "MeNora": {
+   "vai_tro": "mẹ Nora, hôn mê",
+   "chinh": false,
+   "xung_dot_4_tu": "Sống nhờ viện phí",
+   "nhom_tuoi": "trung niên",
+   "never_do": "không cử động trước tập 70",
+   "visual_tell": "bộ đồ bệnh nhân kẻ sọc xanh lam nhạt"
+  }
+ },
+ "props": {
+  "XeLan": {},
+  "NhanBac": {},
+  "ManhLyVo": {},
+  "DonKetHon": {},
+  "HoaDonVienPhi": {},
+  "DienThoaiCu": {},
+  "CayButKy": {},
+  "TuiXachCu": {}
+ },
+ "locations": {
+  "SanhChinh": {
+   "anh": "CO"
+  },
+  "PhongBenh": {
+   "anh": "CO"
+  },
+  "NgoaiTroi": {
+   "anh": "CO"
+  },
+  "PhongPhu": {
+   "anh": "CHUA",
+   "ghi_chu": "[ĐỀ XUẤT] phòng Nora ở từ T4"
+  }
+ },
+ "costumes": {
+  "Nora": {
+   "1-3": "VayCuoiRach",
+   "4-7": "DoLotDen",
+   "8-9": "VayTiecToi"
+  },
+  "Damian": {
+   "1-9": "VestDenLan",
+   "10-10": "DungThang"
+  },
+  "Baker": {
+   "1-10": "QuanPhuc"
+  },
+  "Elena": {
+   "1-1": "KhoacLongGia"
+  }
+ },
+ "secrets": {
+  "S-01": {
+   "noi_dung": "Damian không liệt",
+   "vat_chung": "bàn chân Damian phản xạ (P-01)",
+   "no_tap": 10,
+   "tu_khoa": [
+    "not paralyzed",
+    "fake legs",
+    "pretending to be crippled",
+    "can walk",
+    "not crippled"
+   ],
+   "biet": {
+    "Damian": 0,
+    "Baker": 0,
+    "Nora": 10
+   },
+   "nghi": {
+    "Nora": 2
+   },
+   "canh": {
+    "Nora": "T10 Damian đứng dậy trước mắt cô"
+   }
+  },
+  "S-02": {
+   "noi_dung": "Nora thế chỗ Vivian trên hôn thú để Elena nhận payout Vance estate",
+   "vat_chung": "DonKetHon",
+   "no_tap": 12,
+   "tu_khoa": [
+    "instead of Vivian",
+    "took Vivian's place"
+   ],
+   "biet": {
+    "Elena": 0,
+    "Nora": 1,
+    "Damian": 0
+   },
+   "canh": {
+    "Nora": "T1C02 phòng bệnh, Elena ép ký"
+   }
+  }
+ },
+ "promises": {
+  "P-01": {
+   "mo_ta": "bàn chân Damian phản xạ trên bệ để chân",
+   "gieo": 2,
+   "thu": 10,
+   "nguon": "KE_HOACH",
+   "xac_nhan_trong_video": "CHUA_RO"
+  },
+  "P-02": {
+   "mo_ta": "thỏa thuận viện phí đến hết tháng 12",
+   "gieo": 2,
+   "thu": 6,
+   "nguon": "KE_HOACH",
+   "xac_nhan_trong_video": "CHUA_RO"
+  },
+  "P-03": {
+   "mo_ta": "điện thoại dùng một lần Elena gửi qua người giao đồ, nằm dưới khăn lót khay ăn; Baker bỏ sót [ĐỀ XUẤT]",
+   "gieo": 4,
+   "thu": 6,
+   "nguon": "KE_HOACH",
+   "xac_nhan_trong_video": "CHUA_RO"
+  },
+  "P-05": {
+   "mo_ta": "Baker gõ cửa đôi báo cáo ban đêm lúc 23:44 mỗi đêm (thông lệ)",
+   "gieo": 2,
+   "thu": 8,
+   "nguon": "KE_HOACH",
+   "xac_nhan_trong_video": "CHUA_RO"
+  }
+ },
+ "events": [],
+ "blocks": [
+  {
+   "id": 1,
+   "from": 1,
+   "to": 10,
+   "size": 10,
+   "muc_tieu": "Nora sống sót ở nhà Vance, đổi mỗi sỉ nhục thành đòn bẩy và phát hiện Damian không liệt",
+   "dau_dao": "T10: Damian đứng dậy (S-01 nổ)"
+  },
+  {
+   "id": 2,
+   "from": 11,
+   "to": 30,
+   "size": 20
+  },
+  {
+   "id": 3,
+   "from": 31,
+   "to": 50,
+   "size": 20
+  },
+  {
+   "id": 4,
+   "from": 51,
+   "to": 70,
+   "size": 20
+  },
+  {
+   "id": 5,
+   "from": 71,
+   "to": 80,
+   "size": 10
+  }
+ ],
+ "paywall": [
+  10,
+  30,
+  50,
+  70
+ ],
+ "episodes": {
+  "1": {
+   "tieu_de": "Pawn",
+   "loai_tap": "01",
+   "tom_tat": "Nora ký hôn thú thay Vivian, vào dinh thự Vance, bị Damian giữ cằm và thách thức.",
+   "cau_treo": "TOI_HAU_THU",
+   "kieu_ket": "DONG_BANG_HANH_DONG",
+   "kieu_mo": "LIEN_MACH",
+   "dia_diem_dau": "NgoaiTroi",
+   "dia_diem_cuoi": "SanhChinh",
+   "gio_dau": "21:10",
+   "gio_cuoi": "23:42",
+   "trang_thai": "Đã dựng"
+  },
+  "2": {
+   "tieu_de": "Every Shard",
+   "loai_tap": "04",
+   "tom_tat": "Damian buông cằm, mỉa mai, ra lệnh dọn mảnh vỡ trước nửa đêm; Nora mặc cả viện phí đến hết tháng 12; Baker gõ cửa đôi báo cáo ban đêm, được cho vào và giữ lại đếm phút; Nora quỳ nhặt và thấy bàn chân Damian phản xạ (Baker siết găng); mảnh cuối nằm dưới chân Damian, chuông điểm tiếng đầu.",
+   "cau_treo": "TOI_HAU_THU",
+   "kieu_ket": "DONG_BANG_TOI_HAU_THU",
+   "kieu_mo": "LIEN_MACH",
+   "dia_diem_dau": "SanhChinh",
+   "dia_diem_cuoi": "SanhChinh",
+   "gio_dau": "23:42",
+   "gio_cuoi": "23:59",
+   "trang_thai": "Nháp",
+   "diem_noi": "Nora quỳ hai gối cách Damian 0.85 m, cánh tay phải duỗi vào dưới bệ để chân xe lăn, lòng bàn tay trái đầy mảnh pha lê; Damian ngồi thẳng, hai tay găng trên tay vịn xe lăn, ngón chân trong tất đen co nhấn xuống bệ; Baker đứng ở (2.2, -3.4) cách Nora 3.4 m, hai tay găng trắng chắp trước thắt lưng, găng đã siết lại; cửa đôi phía Nam đóng; đồng hồ quả lắc ở tường Tây vừa điểm tiếng đầu tiên.",
+   "cao_trao_dau_tap_sau": "3 giây đầu T3: chuông điểm tiếng thứ hai, ngón tay Nora chạm mảnh cuối, ngón chân trong tất đen của Damian co lại rồi buông; Nora thấy nhưng giữ mặt phẳng; Baker nhìn bàn chân đó rồi hạ mắt xuống.",
+   "so_beat": 7,
+   "don_vi": 581,
+   "loi_E": 0,
+   "canh_bao_W": 0,
+   "ma_bam": "fa23f98c3069",
+   "tep": "/home/claude/work/Reverse_T2_v2.md"
+  },
+  "3": {
+   "tieu_de": "The Last Piece",
+   "loai_tap": "03",
+   "tom_tat": "[ĐỀ XUẤT] Nora lấy mảnh cuối, thấy rõ chân Damian cử động, giữ im; Baker dẫn cô đi, Damian dặn khóa cửa.",
+   "cau_treo": "SU_THAT_NUA_VOI",
+   "kieu_ket": "DONG_BANG_HANH_DONG",
+   "kieu_mo": "CUT",
+   "dia_diem_dau": "SanhChinh",
+   "dia_diem_cuoi": "SanhChinh",
+   "gio_dau": "23:59",
+   "gio_cuoi": "00:06",
+   "trang_thai": "kế hoạch"
+  },
+  "4": {
+   "tieu_de": "Locked In",
+   "loai_tap": "09",
+   "tom_tat": "[ĐỀ XUẤT] Nora ở PhongPhu trong DoLotDen; người giao đồ đưa khay ăn, Baker kiểm khay nhưng bỏ sót điện thoại dưới khăn lót (gieo P-03); Baker khóa cửa từ ngoài.",
+   "cau_treo": "DON_TRIET_HA_MOI_TRUONG",
+   "kieu_ket": "DONG_BANG_HANH_DONG",
+   "kieu_mo": "LIEN_MACH",
+   "dia_diem_dau": "PhongPhu",
+   "dia_diem_cuoi": "PhongPhu",
+   "gio_dau": "01:10",
+   "gio_cuoi": "01:14",
+   "trang_thai": "kế hoạch"
+  },
+  "5": {
+   "tieu_de": "The Photograph",
+   "loai_tap": "05",
+   "tom_tat": "[ĐỀ XUẤT] Nora thoát cửa khóa, tìm thấy ảnh MeNora trong nhà Vance.",
+   "cau_treo": "VAT_CHUNG_BAI_LO",
+   "kieu_ket": "DONG_BANG_HANH_DONG",
+   "kieu_mo": "CUT",
+   "dia_diem_dau": "PhongPhu",
+   "dia_diem_cuoi": "PhongPhu",
+   "gio_dau": "01:14",
+   "gio_cuoi": "01:18",
+   "trang_thai": "kế hoạch"
+  },
+  "6": {
+   "tieu_de": "Third Party",
+   "loai_tap": "08",
+   "tom_tat": "[ĐỀ XUẤT] Elena gọi vào chiếc điện thoại dùng một lần (thu P-03); Nora đổi thông tin lấy thời hạn viện phí.",
+   "cau_treo": "SU_THAT_NUA_VOI",
+   "kieu_ket": "DONG_BANG_HANH_DONG",
+   "kieu_mo": "CUT",
+   "dia_diem_dau": "PhongPhu",
+   "dia_diem_cuoi": "PhongPhu",
+   "gio_dau": "07:00",
+   "gio_cuoi": "07:04",
+   "trang_thai": "kế hoạch"
+  },
+  "7": {
+   "tieu_de": "Breakfast",
+   "loai_tap": "10",
+   "tom_tat": "[ĐỀ XUẤT] Bữa sáng công khai: Damian ép Nora phục vụ trước mặt Baker.",
+   "cau_treo": "LIEN_MINH_BAT_NGO",
+   "kieu_ket": "DONG_BANG_HANH_DONG",
+   "kieu_mo": "CUT",
+   "dia_diem_dau": "SanhChinh",
+   "dia_diem_cuoi": "SanhChinh",
+   "gio_dau": "08:00",
+   "gio_cuoi": "08:04",
+   "trang_thai": "kế hoạch"
+  },
+  "8": {
+   "tieu_de": "The Study",
+   "loai_tap": "07",
+   "tom_tat": "[ĐỀ XUẤT] Nora vào phòng làm việc của Damian khi Baker vắng.",
+   "cau_treo": "VAT_CHUNG_BAI_LO",
+   "kieu_ket": "DONG_BANG_HANH_DONG",
+   "kieu_mo": "CUT",
+   "dia_diem_dau": "SanhChinh",
+   "dia_diem_cuoi": "SanhChinh",
+   "gio_dau": "21:00",
+   "gio_cuoi": "21:04",
+   "trang_thai": "kế hoạch"
+  },
+  "9": {
+   "tieu_de": "Torn",
+   "loai_tap": "03",
+   "tom_tat": "[ĐỀ XUẤT] Nora bị tấn công trong nhà (váy rách vai, vết xước dài sau lưng).",
+   "cau_treo": "DON_TRIET_HA_MOI_TRUONG",
+   "kieu_ket": "DONG_BANG_HANH_DONG",
+   "kieu_mo": "LIEN_MACH",
+   "dia_diem_dau": "SanhChinh",
+   "dia_diem_cuoi": "SanhChinh",
+   "gio_dau": "22:30",
+   "gio_cuoi": "22:34",
+   "trang_thai": "kế hoạch"
+  },
+  "10": {
+   "tieu_de": "He Stands",
+   "loai_tap": "06",
+   "tom_tat": "[ĐỀ XUẤT] Damian đứng dậy; câu hỏi lớn của khối mở cho T11.",
+   "cau_treo": "THAN_PHAN_DAO_CHIEU",
+   "kieu_ket": "DONG_BANG_TOI_HAU_THU",
+   "kieu_mo": "LIEN_MACH",
+   "dia_diem_dau": "SanhChinh",
+   "dia_diem_cuoi": "SanhChinh",
+   "gio_dau": "22:34",
+   "gio_cuoi": "22:38",
+   "cau_hoi_mo": "Damian đứng dậy và đưa ra một lựa chọn cho Nora; lời đáp ở T11",
+   "trang_thai": "kế hoạch"
+  }
+ }
+}

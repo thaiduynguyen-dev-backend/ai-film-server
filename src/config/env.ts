@@ -1,0 +1,80 @@
+/* Đọc cấu hình từ biến môi trường (file .env trên server). Không bao giờ ghi key vào mã nguồn. */
+
+const str = (k: string, d = ""): string => (process.env[k] ?? d).trim();
+const num = (k: string, d: number): number => {
+  const v = Number(process.env[k]);
+  return Number.isFinite(v) && process.env[k] !== undefined && process.env[k] !== "" ? v : d;
+};
+const bool = (k: string, d: boolean): boolean => {
+  const v = process.env[k];
+  if (v === undefined || v === "") return d;
+  return ["1", "true", "yes", "on"].includes(v.toLowerCase());
+};
+const list = (k: string): string[] =>
+  str(k).split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+
+export type AuthMode = "bypass" | "firebase";
+
+export function env() {
+  const production = str("NODE_ENV") === "production";
+  return {
+    production,
+    port: num("PORT", 4000),
+    corsOrigin: list("CORS_ORIGIN"),
+    /** Địa chỉ công khai của backend (https://api.ten-mien), dùng làm callback_url cho BytePlus */
+    publicBaseUrl: str("PUBLIC_BASE_URL").replace(/\/$/, ""),
+
+    db: {
+      type: (str("DB_TYPE", "postgres") === "sqljs" ? "sqljs" : "postgres") as "postgres" | "sqljs",
+      url: str("DATABASE_URL"),
+      host: str("DB_HOST", "localhost"),
+      port: num("DB_PORT", 5432),
+      user: str("DB_USER", "postgres"),
+      password: str("DB_PASSWORD"),
+      name: str("DB_NAME", "afs"),
+      ssl: bool("DB_SSL", false),
+      /** Tự tạo bảng. Chỉ nên bật khi dev; bản chạy thật dùng migration. */
+      sync: bool("DB_SYNC", !production),
+    },
+
+    auth: {
+      mode: (str("AUTH_MODE", "firebase") === "bypass" ? "bypass" : "firebase") as AuthMode,
+      bypassEmail: str("BYPASS_EMAIL", "dev@local").toLowerCase(),
+      bypassName: str("BYPASS_NAME", "Dev (tự cho qua)"),
+      adminEmails: list("ADMIN_EMAILS"),
+      allowedDomain: str("ALLOWED_EMAIL_DOMAIN").toLowerCase(),
+      cookieName: str("SESSION_COOKIE_NAME", "afs_session"),
+      sessionDays: num("SESSION_DAYS", 5),
+      firebase: {
+        projectId: str("FIREBASE_PROJECT_ID"),
+        clientEmail: str("FIREBASE_CLIENT_EMAIL"),
+        privateKey: str("FIREBASE_PRIVATE_KEY").replace(/\\n/g, "\n"),
+      },
+    },
+
+    r2: {
+      accountId: str("R2_ACCOUNT_ID"),
+      accessKeyId: str("R2_ACCESS_KEY_ID"),
+      secretAccessKey: str("R2_SECRET_ACCESS_KEY"),
+      bucket: str("R2_BUCKET"),
+    },
+
+    ark: {
+      apiKey: str("ARK_API_KEY"),
+      baseUrl: str("ARK_BASE_URL", "https://ark.ap-southeast.bytepluses.com/api/v3").replace(/\/$/, ""),
+      maxConcurrency: num("ARK_MAX_CONCURRENCY", 3),
+      pollSeconds: num("ARK_POLL_SECONDS", 10),
+      /** Chuỗi bí mật gắn vào callback_url để chặn người lạ gọi giả */
+      callbackSecret: str("ARK_CALLBACK_SECRET"),
+    },
+
+    tools: {
+      pythonBin: str("PYTHON_BIN", process.platform === "win32" ? "python" : "python3"),
+      ffmpegBin: str("FFMPEG_BIN", "ffmpeg"),
+      /** Thư mục skill v9 (chứa scripts/kiem_prompt.py...). Mặc định nằm trong repo: server/skills (tạm thời, sẽ tách riêng sau). */
+      skillsDir: str("SKILLS_DIR") || "skills/dung-phim-seedance-ver-9",
+    },
+  };
+}
+
+export type Env = ReturnType<typeof env>;
