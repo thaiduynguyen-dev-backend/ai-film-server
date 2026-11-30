@@ -15,7 +15,7 @@ export class StorageService {
 
   get enabled(): boolean {
     const r = env().r2;
-    return !!(r.accountId && r.accessKeyId && r.secretAccessKey && r.bucket);
+    return !!((r.accountId || r.endpoint) && r.accessKeyId && r.secretAccessKey && r.bucket);
   }
 
   private s3(): S3Client {
@@ -24,7 +24,8 @@ export class StorageService {
       const r = env().r2;
       this.client = new S3Client({
         region: "auto",
-        endpoint: `https://${r.accountId}.r2.cloudflarestorage.com`,
+        endpoint: r.endpoint || `https://${r.accountId}.r2.cloudflarestorage.com`,
+        forcePathStyle: !!r.endpoint,
         credentials: { accessKeyId: r.accessKeyId, secretAccessKey: r.secretAccessKey },
       });
       this.log.log(`R2 sẵn sàng (bucket ${r.bucket})`);
@@ -38,6 +39,12 @@ export class StorageService {
       new PutObjectCommand({ Bucket: env().r2.bucket, Key: key, Body: body, ContentType: contentType, ContentLength: contentLength }),
     );
     return key;
+  }
+
+  /** Địa chỉ xem tệp: qua tên miền công khai nếu bucket có (R2_PUBLIC_DOMAIN), không thì link ký có hạn. */
+  urlFor(key: string, seconds = 3600): Promise<string> {
+    const base = env().r2.publicDomain;
+    return base ? Promise.resolve(`${base}/${key.split("/").map(encodeURIComponent).join("/")}`) : this.signedGetUrl(key, seconds);
   }
 
   /** Link tải có hạn (giây). Ảnh tham chiếu gửi BytePlus dùng hạn 24 giờ. */

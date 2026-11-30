@@ -56,7 +56,12 @@ export function env() {
       accountId: str("R2_ACCOUNT_ID"),
       accessKeyId: str("R2_ACCESS_KEY_ID"),
       secretAccessKey: str("R2_SECRET_ACCESS_KEY"),
-      bucket: str("R2_BUCKET"),
+      /** Chấp nhận cả R2_BUCKET và R2_BUCKET_NAME */
+      bucket: str("R2_BUCKET") || str("R2_BUCKET_NAME"),
+      /** Tên miền công khai của bucket (ví dụ https://cdn.ten-mien.com). Có thì ảnh xem và đính kèm qua đây, không cần ký link. */
+      publicDomain: str("R2_PUBLIC_DOMAIN").replace(/\/$/, ""),
+      /** Tùy chọn: địa chỉ S3 khác (MinIO, máy chủ thử). Bỏ trống thì dùng địa chỉ R2 theo account id. */
+      endpoint: str("R2_ENDPOINT").replace(/\/$/, ""),
     },
 
     ark: {

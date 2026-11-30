@@ -1,0 +1,46 @@
+import { BadRequestException, Body, Controller, Get, Post, Query, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
+import { Roles } from "../auth/auth.decorators";
+import { StorageService } from "../storage/storage.service";
+
+const MAX_BYTES = 30 * 1024 * 1024; // giới hạn của BytePlus: mỗi ảnh dưới 30 MB
+const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
+const NAME = /^[A-Za-z][A-Za-z0-9]{0,63}$/;           // CamelCase không dấu, trùng tên file (quy ước skill)
+const KEY = /^assets\/[a-z0-9][a-z0-9-]{0,79}\/[A-Za-z][A-Za-z0-9]{0,63}\/\d{10,16}\.(png|jpg|webp)$/;
+
+/** Nhận dạng định dạng ảnh theo nội dung tệp (không tin vào tên hay Content-Type do client gửi). */
+function sniff(b: Buffer): { ext: "png" | "jpg" | "webp"; type: string } | null {
+  if (b.length > 12 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return { ext: "png", type: "image/png" };
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { ext: "jpg", type: "image/jpeg" };
+  if (b.length > 12 && b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP") return { ext: "webp", type: "image/webp" };
+  return null;
+}
+
+/** Ảnh tài sản (nhân vật, địa điểm, đạo cụ...) lưu trên R2. */
+@Roles("editor")
+@Controller("assets")
+export class AssetsController {
+  constructor(private readonly storage: StorageService) {}
+
+  @Post("upload")
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: MAX_BYTES } }))
+  async upload(@UploadedFile() file: Express.Multer.File | undefined, @Body() body: { project?: string; name?: string }) {
+    if (!file) throw new BadRequestException("Chưa chọn ảnh.");
+    const project = body.project ?? "";
+    const name = body.name ?? "";
+    if (!SLUG.test(project)) throw new BadRequestException("Mã dự án không hợp lệ.");
+    if (!NAME.test(name)) throw new BadRequestException("Tên tài sản phải là CamelCase không dấu (chỉ chữ và số, bắt đầu bằng chữ).");
+    const kind = sniff(file.buffer);
+    if (!kind) throw new BadRequestException("Chỉ nhận ảnh PNG, JPG hoặc WEBP.");
+    const key = `assets/${project}/${name}/${Date.now()}.${kind.ext}`;
+    await this.storage.put(key, file.buffer, kind.type, file.size);
+    return { key, url: await this.storage.urlFor(key), size: file.size, contentType: kind.type };
+  }
+
+  /** Link xem ảnh có hạn 1 giờ (bucket riêng tư). */
+  @Get("url")
+  async url(@Query("key") key?: string) {
+    if (!key || !KEY.test(key)) throw new BadRequestException("Khóa ảnh không hợp lệ.");
+    return { url: await this.storage.urlFor(key) };
+  }
+}

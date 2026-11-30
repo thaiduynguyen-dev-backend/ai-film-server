@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Unique } from "typeorm";
 import type { CheckItem, PromptBlocks } from "../domain/types";
-import { TS } from "./common";
+import { TS, UUID } from "./common";
 import { Clip } from "./project.entity";
 
 /**
@@ -13,7 +13,7 @@ export class PromptVersion {
   id: string;
 
   @Index()
-  @Column({ type: "varchar", length: 36 })
+  @Column({ type: UUID })
   clipId: string;
 
   @ManyToOne(() => Clip, { onDelete: "CASCADE" })

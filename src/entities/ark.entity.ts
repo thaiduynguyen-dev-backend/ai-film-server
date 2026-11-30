@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import type { ModelKey, Resolution, TaskStatus } from "../domain/types";
-import { TS } from "./common";
+import { TS, UUID } from "./common";
 import { Clip } from "./project.entity";
 
 /** Một lần gửi API BytePlus của một phiên bản clip. */
@@ -10,7 +10,7 @@ export class ArkTask {
   id: string;
 
   @Index()
-  @Column({ type: "varchar", length: 36 })
+  @Column({ type: UUID })
   clipId: string;
 
   @ManyToOne(() => Clip, { onDelete: "CASCADE" })
@@ -104,7 +104,7 @@ export class Frame {
   id: string;
 
   @Index()
-  @Column({ type: "varchar", length: 36 })
+  @Column({ type: UUID })
   clipId: string;
 
   @ManyToOne(() => Clip, { onDelete: "CASCADE" })

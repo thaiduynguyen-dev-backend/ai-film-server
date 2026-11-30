@@ -2,6 +2,7 @@
 // Chạy: npm run build && npm run smoke
 // Dùng sql.js (bộ nhớ) và chế độ tự cho qua nên không cần PostgreSQL, R2 hay Firebase.
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 
 const PORT = process.env.SMOKE_PORT || "4101";
 const BASE = `http://127.0.0.1:${PORT}/api`;
@@ -69,6 +70,27 @@ try {
 
   const patched = await req(`/users/${created.body.id}`, { method: "PATCH", body: JSON.stringify({ role: "reviewer", active: false }) });
   check("sửa vai trò và khóa user", patched.status === 200 && patched.body.role === "reviewer" && patched.body.active === false);
+
+  // Nhập kịch bản: cầu nối Python đọc và kiểm bằng script của skill
+  const sample = readFileSync("skills/dung-phim-seedance-ver-9/assets/mau_tap_kich_ban.md", "utf8").replace(/^﻿/, "");
+  const imp = await req("/imports/script", { method: "POST", body: JSON.stringify({ kind: "text", text: sample }) });
+  check("nhập văn bản dán: đọc đúng tập, beat, clip", imp.status === 201 && imp.body.tap === 2 && imp.body.beats.length === 7 && imp.body.clips.length === 6, imp.body?.message ?? "");
+  check("nhập văn bản: có bộ kiểm E/W và câu cần xác nhận", imp.body?.check?.errors === 0 && imp.body?.questions?.length > 0);
+  const junk = await req("/imports/script", { method: "POST", body: JSON.stringify({ kind: "text", text: "khong phai kich ban" }) });
+  check("văn bản sai định dạng bị từ chối 422", junk.status === 422);
+  const empty = await req("/imports/script", { method: "POST", body: JSON.stringify({ kind: "text", text: "  " }) });
+  check("văn bản rỗng bị từ chối 400", empty.status === 400);
+  const fd = new FormData();
+  fd.set("kind", "kbtap");
+  fd.set("file", new Blob([sample], { type: "text/markdown" }), "tap.md");
+  const upMd = await fetch(BASE + "/imports/script", { method: "POST", body: fd });
+  const upMdJson = await upMd.json();
+  check("nhập file .md (multipart)", upMd.status === 201 && upMdJson.tap === 2 && upMdJson.source === "kbtap", upMdJson.message ?? "");
+  const fd2 = new FormData();
+  fd2.set("kind", "xlsx");
+  fd2.set("file", new Blob([sample]), "gia.xlsx");
+  const bad2 = await fetch(BASE + "/imports/script", { method: "POST", body: fd2 });
+  check("file giả xlsx bị từ chối 400", bad2.status === 400);
 
   const noAuthRoute = await req("/khong-co");
   check("route không tồn tại trả 404", noAuthRoute.status === 404);

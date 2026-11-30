@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Unique, UpdateDateColumn } from "typeorm";
 import type { ClipStatus, ShotDef } from "../domain/types";
-import { TS } from "./common";
+import { TS, UUID } from "./common";
 
 @Entity("projects")
 export class Project {
@@ -30,7 +30,7 @@ export class Episode {
   id: string;
 
   @Index()
-  @Column({ type: "varchar", length: 36 })
+  @Column({ type: UUID })
   projectId: string;
 
   @ManyToOne(() => Project, { onDelete: "CASCADE" })
@@ -55,7 +55,7 @@ export class Clip {
   id: string;
 
   @Index()
-  @Column({ type: "varchar", length: 36 })
+  @Column({ type: UUID })
   episodeId: string;
 
   @ManyToOne(() => Episode, { onDelete: "CASCADE" })
@@ -106,7 +106,7 @@ export class Asset {
   id: string;
 
   @Index()
-  @Column({ type: "varchar", length: 36 })
+  @Column({ type: UUID })
   projectId: string;
 
   @ManyToOne(() => Project, { onDelete: "CASCADE" })

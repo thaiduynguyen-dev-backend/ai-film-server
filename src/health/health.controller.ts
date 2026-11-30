@@ -38,6 +38,7 @@ export class HealthController {
       dbType: e.db.type,
       authMode: e.auth.mode,
       r2: this.storage.enabled,
+      r2Public: !!e.r2.publicDomain,
       arkKey: !!e.ark.apiKey,
       publicBaseUrl: e.publicBaseUrl || null,
       python,
