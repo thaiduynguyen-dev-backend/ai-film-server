@@ -119,7 +119,10 @@ jobs:
 
             # Chỉ cài production dependencies (đã build sẵn ở CI)
             npm ci --omit=dev --no-progress
-            python3 -m pip install --user -r requirements.txt
+            # Thư viện Python cho script của skill. Bỏ qua nếu đã có sẵn; server chưa có pip thì báo rõ cách cài.
+            if ! python3 -c "import openpyxl" 2>/dev/null; then
+              python3 -m pip install --user -r requirements.txt                 || python3 -m pip install --user --break-system-packages -r requirements.txt                 || { echo "Server chưa có pip. Chạy một lần: sudo apt install -y python3-pip (hoặc: sudo apt install -y python3-openpyxl)"; exit 1; }
+            fi
 
             # Chạy DB migration trên code đã compile (chưa có migration nào thì lệnh này không làm gì)
             node node_modules/typeorm/cli.js migration:run -d dist/data-source.js
