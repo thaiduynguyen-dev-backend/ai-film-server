@@ -1,0 +1,2 @@
+# Thư viện Python cho các script của skill (nhập kịch bản, kiểm prompt)
+openpyxl>=3.1

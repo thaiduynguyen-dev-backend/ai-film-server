@@ -1,0 +1,141 @@
+name: Deploy ai-film-server (Dev & Production)
+
+on:
+  push:
+    branches: ["dev", "production"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install & Build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Package release artifact
+        run: tar -czf release.tar.gz dist package.json package-lock.json requirements.txt ecosystem.config.cjs python skills
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ github.ref_name }}
+          path: release.tar.gz
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.ref_name == 'production' && 'production' || 'development' }}
+
+    steps:
+      - name: Download release artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: release-${{ github.ref_name }}
+
+      - name: Ensure remote project folder exists
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: mkdir -p ${{ secrets.PROJECT_PATH }}
+
+      - name: Upload release to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: release.tar.gz
+          target: ${{ secrets.PROJECT_PATH }}
+          overwrite: true
+
+      - name: Deploy & run on server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            # Bật mode debug: -x (in lệnh ra log), -e (dừng khi có lỗi)
+            set -xe
+
+            cd ${{ secrets.PROJECT_PATH }}
+
+            # Giải nén bản đã build sẵn từ GitHub Actions (không build lại trên server)
+            rm -rf dist
+            tar -xzf release.tar.gz
+            rm -f release.tar.gz
+
+            # Tạo file .env theo môi trường
+            cat << 'EOF' > .env
+            NODE_ENV=${{ github.ref_name == 'production' && 'production' || 'development' }}
+            PORT=${{ secrets.PORT }}
+            PUBLIC_BASE_URL=${{ secrets.PUBLIC_BASE_URL }}
+            CORS_ORIGIN=${{ secrets.CORS_ORIGIN }}
+            DB_HOST=${{ secrets.DB_HOST }}
+            DB_PORT=${{ secrets.DB_PORT }}
+            DB_USER=${{ secrets.DB_USER }}
+            DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+            DB_NAME=${{ secrets.DB_NAME }}
+            DB_SSL=${{ secrets.DB_SSL }}
+            DB_SYNC=${{ secrets.DB_SYNC }}
+            AUTH_MODE=${{ secrets.AUTH_MODE }}
+            BYPASS_EMAIL=${{ secrets.BYPASS_EMAIL }}
+            ADMIN_EMAILS=${{ secrets.ADMIN_EMAILS }}
+            ALLOWED_EMAIL_DOMAIN=${{ secrets.ALLOWED_EMAIL_DOMAIN }}
+            SESSION_COOKIE_NAME=${{ secrets.SESSION_COOKIE_NAME }}
+            SESSION_DAYS=${{ secrets.SESSION_DAYS }}
+            FIREBASE_PROJECT_ID=${{ secrets.FIREBASE_PROJECT_ID }}
+            FIREBASE_CLIENT_EMAIL=${{ secrets.FIREBASE_CLIENT_EMAIL }}
+            FIREBASE_PRIVATE_KEY=${{ secrets.FIREBASE_PRIVATE_KEY }}
+            R2_ACCOUNT_ID=${{ secrets.R2_ACCOUNT_ID }}
+            R2_ACCESS_KEY_ID=${{ secrets.R2_ACCESS_KEY_ID }}
+            R2_SECRET_ACCESS_KEY=${{ secrets.R2_SECRET_ACCESS_KEY }}
+            R2_BUCKET_NAME=${{ secrets.R2_BUCKET_NAME }}
+            R2_PUBLIC_DOMAIN=${{ secrets.R2_PUBLIC_DOMAIN }}
+            R2_ENDPOINT=${{ secrets.R2_ENDPOINT }}
+            ARK_API_KEY=${{ secrets.ARK_API_KEY }}
+            ARK_BASE_URL=${{ secrets.ARK_BASE_URL }}
+            ARK_MAX_CONCURRENCY=${{ secrets.ARK_MAX_CONCURRENCY }}
+            ARK_POLL_SECONDS=${{ secrets.ARK_POLL_SECONDS }}
+            ARK_CALLBACK_SECRET=${{ secrets.ARK_CALLBACK_SECRET }}
+            PYTHON_BIN=${{ secrets.PYTHON_BIN }}
+            FFMPEG_BIN=${{ secrets.FFMPEG_BIN }}
+            EOF
+            chmod 600 .env
+
+            # Chỉ cài production dependencies (đã build sẵn ở CI)
+            npm ci --omit=dev --no-progress
+            python3 -m pip install --user -r requirements.txt
+
+            # Chạy DB migration trên code đã compile (chưa có migration nào thì lệnh này không làm gì)
+            node node_modules/typeorm/cli.js migration:run -d dist/data-source.js
+
+            # Restart/Start PM2 (--update-env để nạp .env mới)
+            if [ "${{ github.ref_name }}" == "dev" ]; then
+              echo "Deploying to DEVELOPMENT..."
+              pm2 reload ecosystem.config.cjs --only afs-api-dev --env development --update-env || pm2 start ecosystem.config.cjs --only afs-api-dev --env development
+            elif [ "${{ github.ref_name }}" == "production" ]; then
+              echo "Deploying to PRODUCTION..."
+              pm2 reload ecosystem.config.cjs --only afs-api-prod --env production --update-env || pm2 start ecosystem.config.cjs --only afs-api-prod --env production
+            fi
+
+            pm2 save --force
+
+            # Kiểm tra sau deploy
+            sleep 4
+            curl -fsS "http://127.0.0.1:${{ secrets.PORT }}/api/health"
+            echo "Deploy completed successfully!"
