@@ -101,6 +101,32 @@ def read_prompts(xlsx, tap_no, KP):
     return out
 
 
+def read_file_meta(xlsx, tap_no):
+    """Phiên bản skill đã ghi file và kết quả tự kiểm ghi trong file (để so với bộ kiểm của tool)."""
+    from openpyxl import load_workbook
+    wb = load_workbook(xlsx, read_only=True, data_only=True)
+    ver, chk = "", ""
+    try:
+        if "Trạng thái kịch bản" in wb.sheetnames:
+            for row in wb["Trạng thái kịch bản"].iter_rows(max_row=4, values_only=True):
+                m = re.search(r"kich-ban-seedance-ver-(\d+)", " ".join(str(x) for x in row if x))
+                if m:
+                    ver = m.group(1)
+                    break
+        if "Chỉ mục kịch bản" in wb.sheetnames:
+            hdr = None
+            for row in wb["Chỉ mục kịch bản"].iter_rows(values_only=True):
+                if row and row[0] == "Tập":
+                    hdr = [str(x or "").strip() for x in row]
+                    continue
+                if hdr and row and str(row[0]).strip() == str(tap_no) and "Kiểm" in hdr:
+                    chk = str(row[hdr.index("Kiểm")] or "").strip()
+                    break
+    finally:
+        wb.close()
+    return ver, chk
+
+
 def read_plans(xlsx):
     """Kế hoạch ảnh tham chiếu và giọng từ hai tab của skill."""
     from openpyxl import load_workbook
@@ -257,6 +283,7 @@ def main():
             "items": items,
         },
         "estimate": est,
+        "toolSkill": (re.search(r"ver-(\d+)", os.path.basename(os.path.dirname(kb + os.sep))) or re.search(r"ver-(\d+)", kb) or [None, ""])[1],
     }
     # --- 5. Tab 'Prompt video T{N}', kế hoạch ảnh và giọng (chỉ có khi nhập từ xlsx)
     if a.xlsx:
@@ -264,6 +291,8 @@ def main():
             import kiem_prompt as KP
             out["prompts"] = read_prompts(a.xlsx, tap.number, KP)
             out["imagePlans"], out["voicePlans"] = read_plans(a.xlsx)
+            fv, fc = read_file_meta(a.xlsx, tap.number)
+            out["fileSkill"], out["fileCheck"] = fv, fc
         except Exception as e:  # noqa: BLE001
             out["prompts"], out["imagePlans"], out["voicePlans"] = [], [], []
             out["promptsError"] = str(e)

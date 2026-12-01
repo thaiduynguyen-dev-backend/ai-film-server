@@ -15,13 +15,25 @@ const s3 = http.createServer((req, res) => {
 });
 await new Promise((r) => s3.listen(S3PORT, r));
 
-const base = { ...process.env, PORT: String(APIPORT), DB_TYPE: "sqljs", AUTH_MODE: "bypass", NODE_ENV: "test" };
+// Xóa sạch cấu hình R2 thật (có thể nằm trong .env) để bài test không bao giờ chạm tới bucket thật
+const noR2 = { R2_ACCOUNT_ID: "", R2_ACCESS_KEY_ID: "", R2_SECRET_ACCESS_KEY: "", R2_BUCKET: "", R2_BUCKET_NAME: "", R2_PUBLIC_DOMAIN: "", R2_ENDPOINT: "", R2_TOKEN_VALUE: "" };
+const base = { ...process.env, ...noR2, PORT: String(APIPORT), DB_TYPE: "sqljs", AUTH_MODE: "bypass", NODE_ENV: "test" };
 const run = (env) => spawn(process.execPath, ["dist/main.js"], { env: { ...base, ...env }, stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const waitUp = async () => { for (let i = 0; i < 60; i++) { try { if ((await fetch(`http://127.0.0.1:${APIPORT}/api/health`)).ok) return true; } catch {} await sleep(400); } return false; };
 const results = [];
 const check = (n, ok, x = "") => { results.push(ok); console.log(`${ok ? "OK  " : "FAIL"} ${n}${x ? "  " + x : ""}`); };
 const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64, 7)]);
+const wav = Buffer.concat([Buffer.from("RIFF"), Buffer.from([0x24, 0, 0, 0]), Buffer.from("WAVEfmt "), Buffer.alloc(40, 1)]);
+const mp3 = Buffer.concat([Buffer.from("ID3"), Buffer.from([4, 0, 0, 0, 0, 0, 0]), Buffer.alloc(64, 2)]);
+const upAudio = async (bytes, fields, fname = "a.wav") => {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(fields)) fd.set(k, v);
+  if (bytes) fd.set("file", new Blob([bytes]), fname);
+  const r = await fetch(`http://127.0.0.1:${APIPORT}/api/assets/upload-audio`, { method: "POST", body: fd });
+  let j = null; try { j = await r.json(); } catch {}
+  return { status: r.status, body: j };
+};
 const up = async (bytes, fields, fname = "a.png") => {
   const fd = new FormData();
   for (const [k, v] of Object.entries(fields)) fd.set(k, v);
@@ -58,6 +70,23 @@ let g = await (await fetch(`http://127.0.0.1:${APIPORT}/api/assets/url?key=${enc
 check("cấp link xem ảnh theo khóa", /X-Amz-Signature=/.test(g.url ?? ""));
 g = await fetch(`http://127.0.0.1:${APIPORT}/api/assets/url?key=${encodeURIComponent("assets/../../etc/passwd")}`);
 check("khóa lạ bị từ chối 400", g.status === 400);
+// 3) audio giọng tham chiếu
+r = await upAudio(wav, { project: "phim", name: "MaraVoice" });
+check("tải WAV hợp lệ -> 201, khóa .wav", r.status === 201 && /^assets\/phim\/MaraVoice\/\d+\.wav$/.test(r.body?.key ?? "") && r.body?.contentType === "audio/wav", JSON.stringify(r.body)?.slice(0, 140));
+check("S3 nhận audio/wav", puts.at(-1)?.type === "audio/wav" && puts.at(-1)?.url.startsWith("/bk/assets/phim/MaraVoice/"));
+r = await upAudio(mp3, { project: "phim", name: "HaleVoice" }, "x.mp3");
+check("tải MP3 (thẻ ID3) hợp lệ -> 201, khóa .mp3", r.status === 201 && /\.mp3$/.test(r.body?.key ?? "") && r.body?.contentType === "audio/mpeg");
+const mp3key = r.body?.key;
+r = await upAudio(png, { project: "phim", name: "MaraVoice" }, "fake.wav");
+check("ảnh đổi đuôi thành .wav -> 400", r.status === 400 && /WAV hoặc MP3/.test(r.body?.message ?? ""));
+r = await upAudio(wav, { project: "phim", name: "tên có dấu" });
+check("tên audio sai quy ước -> 400", r.status === 400);
+r = await upAudio(null, { project: "phim", name: "MaraVoice" });
+check("không có file audio -> 400", r.status === 400);
+r = await upAudio(Buffer.concat([wav, Buffer.alloc(16 * 1024 * 1024)]), { project: "phim", name: "MaraVoice" });
+check("audio lớn hơn 15 MB bị từ chối", r.status === 413 || r.status === 400, String(r.status));
+g = await (await fetch(`http://127.0.0.1:${APIPORT}/api/assets/url?key=${encodeURIComponent(mp3key)}`)).json();
+check("cấp link nghe audio theo khóa", /X-Amz-Signature=/.test(g.url ?? ""));
 child.kill(); s3.close(); await sleep(300);
 const bad = results.filter((x) => !x).length;
 console.log(bad ? `\n${bad} lỗi` : `\nTất cả ${results.length} kiểm tra đạt`);
