@@ -14,7 +14,36 @@ const MAX_FILE = 20 * 1024 * 1024;
 export class ImportsService {
   constructor(private readonly py: PythonService) {}
 
-  async importScript(input: { kind: ImportKind; file?: { buffer: Buffer; originalname: string; size: number }; text?: string; tap?: number }) {
+  listSkills() {
+    return this.py.listSkills();
+  }
+
+  /** Nhận file .skill (zip) và giải nén vào thư mục skills của máy chủ. */
+  async addSkill(file: { buffer: Buffer; originalname: string; size: number } | undefined, replace: boolean) {
+    if (!file) throw new BadRequestException("Chưa chọn file .skill.");
+    if (!/\.(skill|zip)$/i.test(file.originalname)) throw new BadRequestException("Chỉ nhận file .skill.");
+    if (file.size > 60 * 1024 * 1024) throw new PayloadTooLargeException("File skill quá lớn (tối đa 60 MB).");
+    const dir = join(tmpdir(), "afs-imports");
+    await mkdir(dir, { recursive: true });
+    const path = join(dir, `${randomUUID()}.skill`);
+    await writeFile(path, file.buffer);
+    try {
+      const args = ["--file", path, "--dest", this.py.skillsRoot];
+      if (replace) args.push("--replace");
+      const r = await this.py.run(join(this.py.bridgeDir, "unpack_skill.py"), args, { timeoutMs: 60_000 });
+      let json: { id?: string; error?: string } | null = null;
+      try { json = JSON.parse(r.stdout); } catch { /* không phải JSON */ }
+      if (!json) throw new InternalServerErrorException("Không giải nén được skill (Python).");
+      if (json.error) throw new UnprocessableEntityException(json.error);
+      return { id: json.id, skills: this.py.listSkills() };
+    } finally {
+      await rm(path, { force: true }).catch(() => undefined);
+    }
+  }
+
+  async importScript(input: { kind: ImportKind; file?: { buffer: Buffer; originalname: string; size: number }; text?: string; tap?: number; skill?: string }) {
+    const skillDir = this.py.resolveSkill(input.skill);
+    if (!skillDir) throw new BadRequestException("Skill đã chọn không có trong thư mục skills của máy chủ.");
     const dir = join(tmpdir(), "afs-imports");
     await mkdir(dir, { recursive: true });
     const id = randomUUID();
@@ -48,7 +77,7 @@ export class ImportsService {
 
     try {
       const bridge = join(this.py.bridgeDir, "import_tap.py");
-      const args = ["--skills", this.py.skillsDir, flag, path];
+      const args = ["--skills", skillDir, flag, path];
       if (input.kind === "xlsx" && input.tap) args.push("--tap", String(input.tap));
       const r = await this.py.run(bridge, args, { timeoutMs: 60_000 });
 

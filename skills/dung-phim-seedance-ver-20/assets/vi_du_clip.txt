@@ -1,0 +1,69 @@
+11-second vertical 9:16 video, 4 shots joined by 3 hard cuts at 1.6, 6.8, 9.8 s, real-time speed, normal playback speed. It continues the previous clip: the first shot keeps the same framing family as the last frame, and the action carries on without a break.
+Materials and texture: real live-action look, no fake gloss on surfaces, black marble floor with thin white veining and scuffs from use, rough natural fieldstone at the fireplace, aged dark oak with natural grain, a thin layer of dust on the chandelier and the velvet drapes, matte black steel and polished black leather on the wheelchair, natural skin pores.
+
+REFERENCES
+Take 100% of the architecture, layout, lighting, colors and materials of the location from all the location reference images provided; do not change any architectural detail.
+@Nora: her face, hairstyle and clothing exactly as in the image; ignore the background.
+@Damian: his face, hairstyle and clothing exactly as in the image; ignore the background.
+@Baker: his face, hairstyle and clothing exactly as in the image; ignore the background.
+@XeLan: the black wheelchair exactly as in the image, with its single central footplate, two armrests and the wolf crest at the rear axle.
+@SanhChinhTrai: the wall with the fireplace and the bronze pendulum clock above it, taken from the image.
+@SanhChinhSau: the hall with the tall double door and the two busts ahead, the arched windows on the left and the fireplace on the right, taken from the image.
+@SanhChinhGoc: the hall as shown in the image from an angled viewpoint, the fireplace wall on the left, taken from the image.
+@KhungCuoiT2C02: the last frame of the previous clip; take from it only the positions, poses and condition of the people and of the room at the start. The first shot of this clip uses a camera station and a shot size that both differ from that frame; it starts at the moment right after the frame and the action continues across the cut.
+@DamianVoice: Damian's voice exactly as in the audio.
+Framing, camera angle, crop, exposure, grade and lens are set by this prompt and not by the references; the references are landscape and the video is vertical, so only a vertical slice of each view is visible and the space is never stretched; never show a reference as a still image.
+
+CAST RULES
+Each person maps to the reference of the same name; use only appearance, hairstyle and clothing. Exactly three people appear in the whole video, each one continuous, never duplicated, split or swapped; in any shot only the people listed in that shot's In frame line are visible. Nora is the only young woman, barefoot in the torn ivory strapless satin dress, carrying nothing and wearing no bag; Damian is the only man seated, in the black wheelchair, black shirt, black leather gloves on both hands, the silver wolf-crest ring on his left index finger over the glove, dark socks and no shoes; Baker is the only butler, in the black tailcoat, black waistcoat and white cotton gloves. No one else is ever visible.
+
+SCENE
+Two knocks sound at the south double door; Damian lets the butler in, and Baker walks the length of the hall to stand as a witness. The hall is exactly the hall of the references, 10 m wide and 15 m long, 6 m high, fully enclosed with a dark carved oak ceiling and an unlit crystal chandelier; no sky or open roof is ever visible. Real live-action look, deep focus; the wall behind each speaker stays readable. Real-time speed, like a live scene filmed on a handheld camera.
+
+SPATIAL LOCK
+North is the wall with the wide dark corridor opening, south the wall with the tall black double door and the two headless busts, west the wall with the stone fireplace and the bronze pendulum clock, east the wall with the arched windows and the black velvet drapes. Origin O is the center of the hall floor; x increases east, y increases north, in meters. Walls: west x = -5, east x = +5, south y = -7.5, north y = +7.5. The double door at (0, -7.5); the corridor opening on the north wall from x = -2 to +2; the fireplace on the west wall centered at y = +1.8 with its hearth reaching x = -4.2 and the clock above it; the ash-grey wool carpet from x = -3.5 to +3.5 and y = -0.5 to +6.5; the unlit chandelier above O; small warm wall sconces as in the references.
+Shot 1 (0.0-1.6 s): close-up of Damian, three-quarter view, face filling the frame, with the location image SanhChinhTrai as the far background. Behind him, far away: the west wall with the fireplace glowing. His eyeline stays on Nora below the lower edge. In frame: Damian's face three-quarter front with the sunken scar from the right ear to the jaw, amber eyes and black collar; the fire glowing in the fieldstone fireplace far behind him; the west wall with the fireplace glowing far behind
+Shot 2 (1.6-6.8 s): full shot of Baker that uses the location image SanhChinhSau as the view of the hall. Baker is the subject, entering at the far double door and walking toward the camera. In frame: Damian (screen-center, foreground, seated in the wheelchair; LEFT hand: black glove on the wheel rim; RIGHT hand: black glove on the wheel rim; dark-socked feet limp on the footplate; eyes on Nora); Nora (screen-center, mid-ground, standing upright; LEFT hand: empty, hanging; RIGHT hand: empty, hanging; bare feet between shards; eyes on Damian); Baker (screen-center, far background, standing in the doorway, then walking toward the camera; LEFT hand: white-gloved hand clasped at his waist; RIGHT hand: white-gloved hand clasped at his waist; black polished shoes; eyes lowered); the south wall with the tall double door and the two busts; shards on the marble
+Shot 3 (6.8-9.8 s): wide three-shot that uses the location image SanhChinhTrai as the view of the hall. Baker nearest the camera, Nora in the middle, Damian farthest. In frame: Baker (screen-left, foreground, standing, hands clasped; LEFT hand: white-gloved hand clasped at his waist; RIGHT hand: white-gloved hand clasped at his waist; black polished shoes; eyes lowered; two steps behind Nora to her side); Nora (screen-left, mid-ground, standing upright; LEFT hand: empty, hanging; RIGHT hand: empty, hanging; bare feet between shards; eyes on Damian); Damian (screen-center, mid-ground, seated in the wheelchair; LEFT hand: black glove on the wheel rim; RIGHT hand: black glove on the wheel rim; dark-socked feet limp on the footplate; eyes on Nora); shards glittering on the marble; the fireplace glowing and the bronze pendulum clock above it; Baker is already inside the hall with the doors closed behind him
+Shot 4 (9.8-11.0 s): reference tail wide shot of everyone and everything the next clip needs, that uses the location image SanhChinhGoc as the view of the location; it only holds the final positions for 1.2 second and carries no story event. In frame: Nora (screen-left, mid-ground, standing upright; LEFT hand: empty, hanging; RIGHT hand: empty, hanging; bare feet between shards; eyes on Damian); Damian (screen-center, mid-ground, seated in the wheelchair; LEFT hand: black glove on the wheel rim; RIGHT hand: black glove on the wheel rim; dark-socked feet limp on the footplate; eyes on Nora); Baker (screen-center, foreground, standing, hands clasped; LEFT hand: white-gloved hand clasped at his waist; RIGHT hand: white-gloved hand clasped at his waist; black polished shoes; eyes lowered; two steps behind Nora to her side); shards glittering on the marble between them; the fireplace and the bronze pendulum clock behind
+No other camera position is used. The camera never orbits.
+
+START STATE (0.0 s)
+Damian seated in the wheelchair facing south, both black gloves on the wheel rims, dark-socked feet limp on the footplate. Nora standing upright facing north, arms hanging empty, barefoot between the glittering shards, eyes on Damian. Baker is outside, beyond the closed double door at the south end of the hall, hands clasped, and not visible until he enters in shot 2.
+
+CAMERA
+Handheld with moderate shake, exactly one camera movement per shot. Every cut is a cut on the action: the action continues across the cut with no pause, and the room, light, objects and people's positions stay the same. No orbit, no flyby, and the camera never passes through people, furniture or walls.
+
+HARD RULES (override everything else)
+1. Exactly 3 cuts, at 1.6, 6.8, 9.8 s; no sketch lines or still-image frames.
+2. Exactly three people, never duplicated, each keeping identity and clothing in every shot; the left hand and the right hand of each person stay on the sides stated in In frame.
+3. Real-time speed. The action is continuous: the last motion of each shot flows into the first motion of the next, across every cut, with no pause, hold or resting pose; an event that has happened in an earlier shot is never performed again.
+4. The space is enclosed; no sky; a ceiling is visible whenever the upper wall is in frame; never show a reference image as a still.
+5. Only Damian speaks, only the word in braces, in his own close-up; Nora and Baker keep their lips closed.
+6. Every hit has a cause: nothing strikes anyone; nobody touches anybody; Baker touches only the door handles.
+7. The wall behind each shot is the one named by its location image, exactly as in the references; no new furniture, windows or doors; nothing duplicated or moved.
+
+TIMELINE
+0-1.6s | Shot 1, close-up of Damian. Camera: quick handheld push-in toward his face, about 0.1 m.
+At 0.2 s Damian says flatly without turning his head, his eyes never leaving Nora: {Enter.} At 1 s his eyes stay on her.
+End state (in motion): Damian with his eyes on Nora below the lower edge, his lips closed.
+
+1.6-6.8s | Hard cut at 1.6 s to Shot 2, full shot of Baker walking. Camera: quick handheld push-in, about 0.3 m.
+At 1.7 s the two halves of the double door swing inward, pushed open by Baker's white-gloved hands on the handles. At 2.3 s he steps through the doorway. At 3 s he pulls the doors closed behind him and folds his hands at his waist. At 3.6 s he starts walking toward the camera across the marble, eight even steps, never looking at the shards, his shoes ticking on the floor. At 4.7 s he passes the edge of the carpet line. At 5.8 s Damian's eyes lift past Nora to follow him. At 6.4 s he reaches the middle of the hall.
+End state (in motion): Baker mid-stride on the marble about halfway along the hall, hands clasped at his waist, eyes lowered, the doors closed behind him.
+
+6.8-9.8s | Hard cut at 6.8 s to Shot 3, wide three-shot. Camera: steady push-in, about 0.3 m.
+At 7 s Baker takes his last two steps and stops. At 7.6 s Damian's eyes lift past Nora to Baker. At 8 s Baker inclines his head toward Damian in one short bow and straightens at 8.6 s.
+End state (in motion): Baker standing with hands clasped, Nora upright, Damian seated with both gloves on the wheel rims, the shards between them.
+
+9.8-11s | Hard cut at 9.8 s to Shot 4, reference tail wide shot. Camera: static hold, no story event.
+The camera holds. No story event: only breathing and small natural body motion.
+End state (in motion): Nora standing upright; Damian seated in the wheelchair; Baker standing, hands clasped
+
+SOUND
+No background music. Ambience: crackle of the fire, wind in the high window glass, the tick of the bronze pendulum clock, lowering under every spoken line. Effects: <two firm knocks on a heavy wooden door> at -1.9 s and 0.9 s, <the heavy double door swinging open> at 1.7 s, <the door closing> at 3 s, <polished shoes ticking on marble> from 3.6 s to 10.2 s. Dialogue at 0.2 s {Enter.} Damian. Natural English.
+
+NEGATIVES
+No slow motion, no extra cuts, no orbit, no duplicated or swapped person, no object teleportation, no camera passing through furniture, walls or people, no text, no subtitles, no logos, no sketch lines, no sky or open roof, no music. No additional people, no extra characters, no one else in any shot.
+FINAL CHECK: exactly three people, exactly three cuts on the action, Baker appears only by entering through the south double door in shot 2, only Damian speaks, nobody touches anybody, hands on the stated sides, no pause across any cut, the clip ends on a wide three-person view with the clock visible, no sky anywhere.
+Lighting: orange-red firelight from the stone fireplace on the west wall sweeping across the floor, plus two small brass wall sconces on the north wall giving very weak warm yellow light, the chandelier unlit; polished black marble reflects the dancing flame as soft broken highlights, the ash-grey wool carpet absorbs light into a deep dark patch, aged oak and dusty velvet drapes absorb light, skin keeps natural highlights without oily shine, leather gloves show crisp narrow highlights; near-black graphite palette against warm orange-red fire accents, low saturation, no neon, no oversaturation.

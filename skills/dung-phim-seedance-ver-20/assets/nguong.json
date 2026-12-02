@@ -1,0 +1,15 @@
+{
+  "_ghi_chu": "Ngưỡng nhịp của kiem_nhip.py (ver 17, ngưỡng mật độ hạ về 2,0 ở ver 20 vì nhịp video thật bị nhanh). Chỉ ERROR hoặc ĐẠT. Số rút từ hai video mẫu ~45 giây (mật độ thoại 2,5 đến 2,6 từ mỗi giây trên tổng thời lượng, shot trung bình ~3 s): là GIẢ THUYẾT, đổi số ở đây, không cần sửa script.",
+  "mat_do_thoai_toi_thieu_tu_moi_giay": 2.0,
+  "_mat_do": "Clip có từ 2 câu thoại trở lên: số từ thoại chia thời lượng truyện (không tính đuôi) phải đạt mức này. Dưới mức: gộp thêm beat kịch bản vào clip hoặc rút ngắn clip, không kéo dài cho đủ 15 giây.",
+  "mien_mat_do_clip": [],
+  "_mien": "Danh sách mã clip được miễn kiểm mật độ (ví dụ [\"T1C05\"]) khi kịch bản thật sự là cảnh hành động ít lời. Ghi lý do vào cột Phản biện.",
+  "cau_thoai_dau_muon_nhat_giay": 1.5,
+  "_cau_dau": "Nếu shot đầu của clip có thoại thì câu đầu phải bắt đầu trong khoảng này.",
+  "shot_thoai_toi_da_he_so_tu_moi_giay": 2.8,
+  "shot_thoai_toi_da_cong_giay": 1.5,
+  "_shot_thoai": "Shot có thoại dài tối đa = số từ ÷ hệ số + số giây cộng thêm (không đệm không khí quanh lời).",
+  "so_khoi_toi_thieu_de_kiem_may": 3,
+  "khoi_may_quick_toi_thieu": 1,
+  "_may": "Clip từ 3 shot kể chuyện trở lên phải có ít nhất 1 khối máy quick hoặc handheld."
+}

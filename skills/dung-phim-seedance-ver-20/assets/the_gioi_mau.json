@@ -1,0 +1,22 @@
+{
+ "materials": "Materials and texture: real live-action look, no fake gloss on surfaces, black marble floor with thin white veining and scuffs from use, rough natural fieldstone at the fireplace, aged dark oak with natural grain, a thin layer of dust on the chandelier and the velvet drapes, matte black steel and polished black leather on the wheelchair, natural skin pores.",
+ "lighting": "Lighting: orange-red firelight from the stone fireplace on the west wall sweeping across the floor, plus two small brass wall sconces on the north wall giving very weak warm yellow light, the chandelier unlit; polished black marble reflects the dancing flame as soft broken highlights, the ash-grey wool carpet absorbs light into a deep dark patch, aged oak and dusty velvet drapes absorb light, skin keeps natural highlights without oily shine, leather gloves show crisp narrow highlights; near-black graphite palette against warm orange-red fire accents, low saturation, no neon, no oversaturation.",
+ "spatial": "North is the wall with the wide dark corridor opening, south the wall with the tall black double door and the two headless busts, west the wall with the stone fireplace and the bronze pendulum clock, east the wall with the arched windows and the black velvet drapes. Origin O is the center of the hall floor; x increases east, y increases north, in meters. Walls: west x = -5, east x = +5, south y = -7.5, north y = +7.5. The double door at (0, -7.5); the corridor opening on the north wall from x = -2 to +2; the fireplace on the west wall centered at y = +1.8 with its hearth reaching x = -4.2 and the clock above it; the ash-grey wool carpet from x = -3.5 to +3.5 and y = -0.5 to +6.5; the unlit chandelier above O; small warm wall sconces as in the references.",
+ "room": "The hall is exactly the hall of the references, 10 m wide and 15 m long, 6 m high, fully enclosed with a dark carved oak ceiling and an unlit crystal chandelier; no sky or open roof is ever visible. Real live-action look, deep focus; the wall behind each speaker stays readable. Real-time speed, like a live scene filmed on a handheld camera.",
+ "camera": "Handheld with moderate shake, exactly one camera movement per shot. Every cut is a cut on the action: the action continues across the cut with no pause, and the room, light, objects and people's positions stay the same. No orbit, no flyby, and the camera never passes through people, furniture or walls.",
+ "neg": "No slow motion, no extra cuts, no orbit, no duplicated or swapped person, no object teleportation, no camera passing through furniture, walls or people, no text, no subtitles, no logos, no sketch lines, no sky or open roof, no music. No additional people, no extra characters, no one else in any shot.",
+ "ids": {
+  "Nora": "@Nora: her face, hairstyle and clothing exactly as in the image; ignore the background.",
+  "Damian": "@Damian: his face, hairstyle and clothing exactly as in the image; ignore the background.",
+  "Baker": "@Baker: his face, hairstyle and clothing exactly as in the image; ignore the background.",
+  "XeLan": "@XeLan: the black wheelchair exactly as in the image, with its single central footplate, two armrests and the wolf crest at the rear axle.",
+  "NhanBac": "@NhanBac: the silver wolf-crest ring exactly as in the image, worn on Damian's left index finger over the glove."
+ },
+ "casts": {
+  "Nora": "Nora is the only young woman, barefoot in the torn ivory strapless satin dress, carrying nothing and wearing no bag",
+  "Damian": "Damian is the only man seated, in the black wheelchair, black shirt, black leather gloves on both hands, the silver wolf-crest ring on his left index finger over the glove, dark socks and no shoes",
+  "Baker": "Baker is the only butler, in the black tailcoat, black waistcoat and white cotton gloves"
+ },
+ "rule_space": "The space is enclosed; no sky; a ceiling is visible whenever the upper wall is in frame; never show a reference image as a still.",
+ "rule_wall": "The wall behind each shot is the one named by its location image, exactly as in the references; no new furniture, windows or doors; nothing duplicated or moved."
+}

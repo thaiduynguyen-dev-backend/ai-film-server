@@ -165,8 +165,15 @@ def main():
     ap.add_argument("--level", choices=["NHE", "VUA"])
     a = ap.parse_args()
 
+    # Skill ver 20 (một skill, không có kb_tap_reader): chuyển sang cầu nối riêng
+    if os.path.exists(os.path.join(os.path.abspath(a.skills), "scripts", "doc_kich_ban.py")):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import import_v20
+        import_v20.run(a)
+        return
+
     dp = os.path.join(os.path.abspath(a.skills), "scripts")
-    kb = os.path.join(os.path.dirname(os.path.abspath(a.skills)), "kich-ban-seedance-ver-9", "scripts")
+    kb =os.path.join(os.path.dirname(os.path.abspath(a.skills)), "kich-ban-seedance-ver-9", "scripts")
     for d in (dp, kb):
         if not os.path.isdir(d):
             fail(f"Không thấy thư mục skill: {d}")
@@ -190,7 +197,8 @@ def main():
         taps_available = sorted(int(m.group(1)) for m in (re.fullmatch(r"Kịch bản T(\d+)", s) for s in wb.sheetnames) if m)
         if not taps_available:
             fail("File xlsx không có tab nào tên 'Kịch bản T{N}' (ví dụ 'Kịch bản T1'). "
-                 "Nhờ skill kich-ban-seedance-ver-9 nhúng tập vào file (state_tool.py add-script).")
+                 "Nhờ skill kich-ban-seedance-ver-9 nhúng tập vào file (state_tool.py add-script). "
+                 "Nếu file do skill ver 20 xuất (có tab 'Kịch bản tách'), chọn skill ver 20 ở ô 'Skill dựng phim'.")
         n = a.tap if a.tap in taps_available else taps_available[-1]
         text, wb = N.script_from_xlsx(a.xlsx, n)
         source = "xlsx"

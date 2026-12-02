@@ -1,0 +1,199 @@
+[
+ {
+  "clip": "T2C03",
+  "canh": "T2-C1",
+  "dur": 11,
+  "frame": "KhungCuoiT2C02",
+  "refs": [
+   "Nora",
+   "Damian",
+   "Baker",
+   "XeLan"
+  ],
+  "voices": [
+   "Damian"
+  ],
+  "open": "It continues the previous clip: the first shot keeps the same framing family as the last frame, and the action carries on without a break.",
+  "scene": "Two knocks sound at the south double door; Damian lets the butler in, and Baker walks the length of the hall to stand as a witness.",
+  "speak": "Only Damian speaks, only the word in braces, in his own close-up; Nora and Baker keep their lips closed.",
+  "contact": "Every hit has a cause: nothing strikes anyone; nobody touches anybody; Baker touches only the door handles.",
+  "start": "Damian seated in the wheelchair facing south, both black gloves on the wheel rims, dark-socked feet limp on the footplate. Nora standing upright facing north, arms hanging empty, barefoot between the glittering shards, eyes on Damian. Baker is outside, beyond the closed double door at the south end of the hall, hands clasped, and not visible until he enters in shot 2.",
+  "sound": "No background music. Ambience: crackle of the fire, wind in the high window glass, the tick of the bronze pendulum clock, lowering under every spoken line. Effects: <two firm knocks on a heavy wooden door> at -1.9 s and 0.9 s, <the heavy double door swinging open> at 1.7 s, <the door closing> at 3 s, <polished shoes ticking on marble> from 3.6 s to 10.2 s. Dialogue at 0.2 s {Enter.} Damian. Natural English.",
+  "final": "FINAL CHECK: exactly three people, exactly three cuts on the action, Baker appears only by entering through the south double door in shot 2, only Damian speaks, nobody touches anybody, hands on the stated sides, no pause across any cut, the clip ends on a wide three-person view with the clock visible, no sky anywhere.",
+  "phan_bien": "Baker vào qua cửa đôi phía Nam, đóng cửa sau lưng, đi 8 bước, dừng ở khoảng cách một sải tay phía sau-bên Nora, cúi đầu. Nora không quay người. Vị trí Baker là đề xuất tối thiểu (kịch bản chỉ nói 'đứng làm chứng'); kiểm bằng video.",
+  "muc_rui_ro": "Trung bình",
+  "shots": [
+   {
+    "n": 1,
+    "t0": 0.0,
+    "t1": 1.6,
+    "st": "SanhChinhTrai",
+    "kind": "close-up of Damian",
+    "cam": "quick handheld push-in toward his face, about 0.1 m",
+    "desc": "close-up of Damian, three-quarter view, face filling the frame, with the location image SanhChinhTrai as the far background. Behind him, far away: the west wall with the fireplace glowing. His eyeline stays on Nora below the lower edge.",
+    "in": "Damian's face three-quarter front with the sunken scar from the right ear to the jaw, amber eyes and black collar; the fire glowing in the fieldstone fireplace far behind him; the west wall with the fireplace glowing far behind",
+    "action": "At 0.2 s Damian says flatly without turning his head, his eyes never leaving Nora: {Enter.} At 1 s his eyes stay on her.",
+    "end": "Damian with his eyes on Nora below the lower edge, his lips closed."
+   },
+   {
+    "n": 2,
+    "t0": 1.6,
+    "t1": 6.8,
+    "st": "SanhChinhSau",
+    "kind": "full shot of Baker walking",
+    "cam": "quick handheld push-in, about 0.3 m",
+    "desc": "full shot of Baker that uses the location image SanhChinhSau as the view of the hall. Baker is the subject, entering at the far double door and walking toward the camera.",
+    "in": [
+     {
+      "person": {
+       "name": "Damian",
+       "depth": "foreground",
+       "pose": "seated in the wheelchair",
+       "lh": "black glove on the wheel rim",
+       "rh": "black glove on the wheel rim",
+       "feet": "dark-socked feet limp on the footplate",
+       "eyes": "eyes on Nora",
+       "xy": [
+        0,
+        0.1
+       ],
+       "facing": 270,
+       "nguon": "T2-3.A1"
+      }
+     },
+     {
+      "person": {
+       "name": "Nora",
+       "depth": "mid-ground",
+       "pose": "standing upright",
+       "lh": "empty, hanging",
+       "rh": "empty, hanging",
+       "feet": "bare feet between shards",
+       "eyes": "eyes on Damian",
+       "xy": [
+        0,
+        -1.0
+       ],
+       "facing": 90,
+       "nguon": "KhungCuoiT2C02"
+      }
+     },
+     {
+      "person": {
+       "name": "Baker",
+       "depth": "far background",
+       "pose": "standing in the doorway, then walking toward the camera",
+       "lh": "white-gloved hand clasped at his waist",
+       "rh": "white-gloved hand clasped at his waist",
+       "feet": "black polished shoes",
+       "eyes": "eyes lowered",
+       "xy": [
+        0,
+        -6.5
+       ],
+       "facing": 90,
+       "nguon": "T2-3.A2"
+      }
+     },
+     "the south wall with the tall double door and the two busts; shards on the marble"
+    ],
+    "action": "At 1.7 s the two halves of the double door swing inward, pushed open by Baker's white-gloved hands on the handles. At 2.3 s he steps through the doorway. At 3 s he pulls the doors closed behind him and folds his hands at his waist. At 3.6 s he starts walking toward the camera across the marble, eight even steps, never looking at the shards, his shoes ticking on the floor. At 4.7 s he passes the edge of the carpet line. At 5.8 s Damian's eyes lift past Nora to follow him. At 6.4 s he reaches the middle of the hall.",
+    "end": "Baker mid-stride on the marble about halfway along the hall, hands clasped at his waist, eyes lowered, the doors closed behind him.",
+    "events": [
+     {
+      "id": "baker_di",
+      "kw": [
+       "steps through the doorway"
+      ],
+      "after": "Baker is already inside the hall with the doors closed behind him",
+      "moves": [
+       "Baker"
+      ]
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "t0": 6.8,
+    "t1": 9.8,
+    "st": "SanhChinhTrai",
+    "kind": "wide three-shot",
+    "cam": "steady push-in, about 0.3 m",
+    "desc": "wide three-shot that uses the location image SanhChinhTrai as the view of the hall. Baker nearest the camera, Nora in the middle, Damian farthest.",
+    "in": [
+     {
+      "person": {
+       "name": "Baker",
+       "depth": "foreground",
+       "pose": "standing, hands clasped",
+       "lh": "white-gloved hand clasped at his waist",
+       "rh": "white-gloved hand clasped at his waist",
+       "feet": "black polished shoes",
+       "eyes": "eyes lowered",
+       "xy": [
+        2.2,
+        -3.4
+       ],
+       "facing": 125,
+       "nguon": "T2-3.A2",
+       "rel": "two steps behind Nora to her side"
+      }
+     },
+     {
+      "person": {
+       "name": "Nora",
+       "depth": "mid-ground",
+       "pose": "standing upright",
+       "lh": "empty, hanging",
+       "rh": "empty, hanging",
+       "feet": "bare feet between shards",
+       "eyes": "eyes on Damian",
+       "xy": [
+        0,
+        -1.0
+       ],
+       "facing": 90,
+       "nguon": "KhungCuoiT2C02"
+      }
+     },
+     {
+      "person": {
+       "name": "Damian",
+       "depth": "mid-ground",
+       "pose": "seated in the wheelchair",
+       "lh": "black glove on the wheel rim",
+       "rh": "black glove on the wheel rim",
+       "feet": "dark-socked feet limp on the footplate",
+       "eyes": "eyes on Nora",
+       "xy": [
+        0,
+        0.1
+       ],
+       "facing": 270,
+       "nguon": "KhungCuoiT2C02"
+      }
+     },
+     "shards glittering on the marble; the fireplace glowing and the bronze pendulum clock above it"
+    ],
+    "action": "At 7 s Baker takes his last two steps and stops. At 7.6 s Damian's eyes lift past Nora to Baker. At 8 s Baker inclines his head toward Damian in one short bow and straightens at 8.6 s.",
+    "end": "Baker standing with hands clasped, Nora upright, Damian seated with both gloves on the wheel rims, the shards between them.",
+    "events": []
+   }
+  ],
+  "frame_station": "SanhChinhGoc",
+  "tail": {
+   "dur": 1.2,
+   "items": "shards glittering on the marble between them; the fireplace and the bronze pendulum clock behind"
+  },
+  "start_xy": {
+   "Damian": [
+    0,
+    0.1
+   ],
+   "Nora": [
+    0,
+    -1.0
+   ]
+  }
+ }
+]

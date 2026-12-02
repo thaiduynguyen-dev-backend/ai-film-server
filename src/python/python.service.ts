@@ -1,6 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { execFile } from "node:child_process";
-import { resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { env } from "../config/env";
 
 export type PyResult = { code: number; stdout: string; stderr: string };
@@ -21,6 +22,38 @@ export class PythonService {
   /** Thư mục skill dựng phim (chứa scripts/*.py), tuyệt đối. */
   get skillsDir(): string {
     return resolve(process.cwd(), env().tools.skillsDir);
+  }
+
+  /** Thư mục chứa mọi skill (mỗi skill một thư mục con có SKILL.md và scripts/). */
+  get skillsRoot(): string {
+    return resolve(this.skillsDir, "..");
+  }
+
+  /** Các skill dựng phim có thể chọn để nhập kịch bản: thư mục con có SKILL.md và scripts/kiem_prompt.py. */
+  listSkills(): { id: string; name: string; version: string; format: "v9" | "v20" | "khác"; isDefault: boolean }[] {
+    const root = this.skillsRoot;
+    if (!existsSync(root)) return [];
+    const def = resolve(this.skillsDir);
+    const out: { id: string; name: string; version: string; format: "v9" | "v20" | "khác"; isDefault: boolean }[] = [];
+    for (const d of readdirSync(root)) {
+      const dir = join(root, d);
+      try {
+        if (!statSync(dir).isDirectory() || !existsSync(join(dir, "SKILL.md")) || !existsSync(join(dir, "scripts", "kiem_prompt.py"))) continue;
+      } catch { continue; }
+      const head = readFileSync(join(dir, "SKILL.md"), "utf8").slice(0, 1500);
+      const desc = /^description:\s*"?(.*?)"?\s*$/m.exec(head)?.[1] ?? "";
+      const ver = /ver[- ]?(\d+)/i.exec(d)?.[1] ?? "";
+      const format = existsSync(join(dir, "scripts", "doc_kich_ban.py")) ? "v20" : existsSync(join(dir, "scripts", "kb_tap_reader.py")) ? "v9" : "khác";
+      out.push({ id: d, name: /^name:\s*"?([^"\r\n]+)"?/m.exec(head)?.[1] ?? d, version: ver ? `ver ${ver}` : desc.slice(0, 20), format, isDefault: resolve(dir) === def });
+    }
+    return out.sort((a, b) => Number(b.version.replace(/\D/g, "")) - Number(a.version.replace(/\D/g, "")));
+  }
+
+  /** Đường dẫn tuyệt đối của skill theo id; chỉ nhận id nằm trong danh sách (không cho đường dẫn tùy ý). Không có id thì dùng mặc định. */
+  resolveSkill(id?: string): string | null {
+    if (!id) return this.skillsDir;
+    const hit = this.listSkills().find((x) => x.id === id);
+    return hit ? join(this.skillsRoot, hit.id) : null;
   }
 
   run(script: string, args: string[], opts: { timeoutMs?: number } = {}): Promise<PyResult> {
