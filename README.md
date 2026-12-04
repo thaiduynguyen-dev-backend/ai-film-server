@@ -7,7 +7,7 @@ kiểm prompt bằng skill Python, cắt khung bằng FFmpeg. Không dùng Docke
 
 | Phần | Tình trạng |
 |---|---|
-| Khung NestJS, các bảng, TypeORM, migration | Xong, đã chạy thử (bằng sql.js) |
+| Khung NestJS, các bảng, TypeORM, migration | Xong; migration chạy tự động khi khởi động (đã thử trên PostgreSQL) |
 | Đăng nhập Google qua Firebase, danh sách email, vai trò | Mã xong, **chưa thử với Firebase thật**. Chế độ tự cho qua đã thử |
 | Quản lý người dùng (admin) | Xong, đã thử |
 | R2 (ghi, đọc link ký, xóa) | Mã xong, **chưa thử với R2 thật** |
@@ -37,7 +37,7 @@ cd server
 cp .env.example .env        # điền các giá trị
 npm ci                      # hoặc npm install
 npm run build
-npm start                   # node dist/main.js (DB_SYNC=true sẽ tự tạo bảng ở lần chạy đầu)
+npm start                   # node dist/main.js (tự chạy migration chưa chạy khi khởi động)
 ```
 
 Chạy lâu dài nên dùng pm2 hoặc systemd:
@@ -90,10 +90,15 @@ Script in ra request, số token thật, tiền thật, và toàn bộ phản h�
 
 ## Migration
 
+Cấu trúc bảng do migration trong `src/migrations` quản. Đặt `DB_SYNC=false`; khi server khởi động (`DB_MIGRATE=true`, mặc định) nó tự chạy các migration chưa chạy, nên **không cần chạy tay** khi cập nhật mã.
+
 ```bash
-npm run migration:generate -- src/migrations/TenThayDoi   # sau khi sửa entity (cần DB đang chạy)
-npm run migration:run
-npm run migration:revert
+npm run migration:run                                     # chạy tay (cùng việc server làm lúc khởi động)
+npm run migration:generate -- src/migrations/TenThayDoi   # sau khi sửa entity: sinh migration từ phần lệch (cần DB đang chạy, DB_SYNC=false)
+npm run migration:revert                                  # lùi một migration
 ```
 
-**Chưa có migration đầu tiên** (máy phát triển không có PostgreSQL để sinh). Cách làm: chạy lần đầu với `DB_SYNC=true` để có bảng, rồi trên một DB trống chạy `npm run migration:generate -- src/migrations/Khoi-tao`, build lại, và từ đó đặt `DB_SYNC=false`, dùng `npm run migration:run` cho mọi thay đổi bảng.
+- `Baseline` là cấu trúc đầu tiên. Nếu gặp DB cũ do `DB_SYNC` tạo từ trước (đã có bảng `projects`) thì nó tự bỏ qua, các migration sau sửa phần lệch.
+- Quy trình đổi bảng: sửa entity, rồi `npm run migration:generate -- src/migrations/<Tên>` (nên trỏ vào một DB trống hoặc DB đã chạy hết migration), đọc file sinh ra, commit cùng mã. Server bản chạy tự áp dụng khi khởi động.
+- Muốn migration sinh ra đúng, DB đang dùng để sinh phải đã chạy hết các migration trước đó, và `DB_SYNC=false`.
+- Có thể kiểm xem entity còn lệch DB không bằng `npx typeorm schema:log -d dist/data-source.js` (rỗng nghĩa là khớp).

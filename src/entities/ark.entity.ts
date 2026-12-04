@@ -9,13 +9,14 @@ export class ArkTask {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
+  /** Mã dự án (slug) và mã clip (ví dụ T1C01). Clip hiện nằm ở trình duyệt nên không còn khóa ngoại tới bảng clips. */
   @Index()
-  @Column({ type: UUID })
-  clipId: string;
+  @Column({ type: "varchar", length: 80, default: "" })
+  projectId: string;
 
-  @ManyToOne(() => Clip, { onDelete: "CASCADE" })
-  @JoinColumn({ name: "clipId" })
-  clip?: Clip;
+  @Index()
+  @Column({ type: "varchar", length: 64 })
+  clipId: string;
 
   @Column({ type: "varchar", length: 36, nullable: true })
   versionId: string | null;

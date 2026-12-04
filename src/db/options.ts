@@ -19,6 +19,7 @@ export function dbOptions(): DataSourceOptions {
     entities: ENTITIES,
     synchronize: d.sync,
     migrations: [join(__dirname, "..", "migrations", "*.js")],
-    migrationsRun: false,
+    // Chạy migration chưa chạy khi khởi động; nếu đang bật DB_SYNC thì để sync lo, tránh hai cơ chế đè nhau
+    migrationsRun: d.migrate && !d.sync,
   };
 }

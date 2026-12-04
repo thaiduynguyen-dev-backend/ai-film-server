@@ -14,6 +14,7 @@ async function bootstrap() {
 
   app.setGlobalPrefix("api");
   app.set("trust proxy", 1); // chạy sau Nginx hoặc Cloudflare
+  app.useBodyParser("json", { limit: "10mb" }); // dữ liệu đồng bộ của dự án có thể vài MB
   app.use(cookieParser());
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: false }));
   if (e.corsOrigin.length) app.enableCors({ origin: e.corsOrigin, credentials: true });
@@ -25,8 +26,8 @@ async function bootstrap() {
   if (e.auth.mode === "bypass") {
     log.warn("CẢNH BÁO: AUTH_MODE=bypass. Ai truy cập được server này cũng gọi được API, kể cả API tốn tiền. Chỉ dùng tạm, đừng mở ra Internet.");
   }
-  if (e.production && e.db.sync) {
-    log.warn("DB_SYNC đang bật ở production. Nên tắt và dùng migration.");
+  if (e.db.type === "postgres" && e.db.sync) {
+    log.warn("DB_SYNC đang bật: TypeORM tự đổi cấu trúc bảng. Nên tắt (DB_SYNC=false) và dùng migration.");
   }
 }
 

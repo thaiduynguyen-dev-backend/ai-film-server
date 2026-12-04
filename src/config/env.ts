@@ -33,8 +33,10 @@ export function env() {
       password: str("DB_PASSWORD"),
       name: str("DB_NAME", "afs"),
       ssl: bool("DB_SSL", false),
-      /** Tự tạo bảng. Chỉ nên bật khi dev; bản chạy thật dùng migration. */
-      sync: bool("DB_SYNC", !production),
+      /** Mặc định TẮT: cấu trúc bảng do migration (src/migrations) quản, server tự chạy khi khởi động. Chỉ bật cho DB thử bỏ đi được. */
+      sync: bool("DB_SYNC", false),
+      /** Tự chạy các migration chưa chạy khi server khởi động (bỏ qua nếu DB_SYNC=true). Tắt bằng DB_MIGRATE=false. */
+      migrate: bool("DB_MIGRATE", true),
     },
 
     auth: {
@@ -71,6 +73,8 @@ export function env() {
       pollSeconds: num("ARK_POLL_SECONDS", 10),
       /** Chuỗi bí mật gắn vào callback_url để chặn người lạ gọi giả */
       callbackSecret: str("ARK_CALLBACK_SECRET"),
+      /** Cách viết tên tài sản trong prompt khi gửi: "bracket" đổi @Mara thành [Image 1] (UNVERIFIED, cần thử thật), "keep" giữ nguyên @Mara */
+      mentionStyle: (str("ARK_MENTION_STYLE", "bracket") === "keep" ? "keep" : "bracket") as "bracket" | "keep",
     },
 
     tools: {

@@ -1,6 +1,8 @@
 import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { Injectable, Logger, ServiceUnavailableException } from "@nestjs/common";
+import { createWriteStream } from "node:fs";
+import { pipeline } from "node:stream/promises";
 import type { Readable } from "node:stream";
 import { env } from "../config/env";
 
@@ -50,6 +52,13 @@ export class StorageService {
   /** Link tải có hạn (giây). Ảnh tham chiếu gửi BytePlus dùng hạn 24 giờ. */
   signedGetUrl(key: string, seconds = 3600): Promise<string> {
     return getSignedUrl(this.s3(), new GetObjectCommand({ Bucket: env().r2.bucket, Key: key }), { expiresIn: seconds });
+  }
+
+  /** Tải tệp từ R2 về đường dẫn trên đĩa (dùng khi ghép video bằng FFmpeg). */
+  async downloadTo(key: string, dest: string) {
+    const r = await this.s3().send(new GetObjectCommand({ Bucket: env().r2.bucket, Key: key }));
+    if (!r.Body) throw new Error(`Tệp rỗng: ${key}`);
+    await pipeline(r.Body as Readable, createWriteStream(dest));
   }
 
   async exists(key: string): Promise<boolean> {

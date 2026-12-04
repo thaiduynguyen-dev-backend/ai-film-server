@@ -1,0 +1,217 @@
+import { BadRequestException, HttpException, Injectable, Logger, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { In, Repository } from "typeorm";
+import { env } from "../config/env";
+import type { ModelKey, Resolution, TaskStatus } from "../domain/types";
+import { ArkTask } from "../entities";
+import { StorageService } from "../storage/storage.service";
+import { ArkClient, ArkError, buildCreateBody, type ArkTaskInfo } from "./ark.client";
+import { ARK_MODELS, costFromTokens, costOf, tokensOf } from "./ark.models";
+
+const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
+const CLIP = /^[A-Za-z0-9_-]{1,64}$/;
+const NAME = /^[A-Za-z][A-Za-z0-9]{0,63}$/;
+/** Khóa tệp tài sản trên R2 (cùng quy tắc với assets.controller) */
+const KEY = /^assets\/[a-z0-9][a-z0-9-]{0,79}\/[A-Za-z][A-Za-z0-9]{0,63}\/\d{10,16}\.(png|jpg|webp|wav|mp3)$/;
+/** Dịch các lỗi BytePlus hay gặp sang lời dễ hiểu; giữ nguyên văn gốc ở cuối để tra cứu. */
+export function friendlyArkError(msg: string): string {
+  const au = /audio total duration[^.]*?less than or equal to ([\d.]+)/i.exec(msg);
+  if (au) return `Tổng thời lượng audio tham chiếu vượt giới hạn ${au[1]} giây của model này. Chỉ gọi giọng (@...Voice) của nhân vật có thoại trong clip, hoặc dùng file giọng ngắn hơn (vài giây mỗi giọng). (${msg})`;
+  return msg;
+}
+
+const OPEN: TaskStatus[] = ["local_queued", "queued", "running"];
+const RATIOS = ["adaptive", "9:16", "16:9", "1:1", "4:3", "3:4", "21:9"];
+
+export type SendInput = {
+  project?: string; episode?: string; clip?: string; versionNo?: number;
+  prompt?: string; model?: string; res?: string; draft?: boolean; dur?: number; ratio?: string; generateAudio?: boolean;
+  images?: { name?: string; key?: string }[]; audios?: { name?: string; key?: string }[];
+};
+
+/** Gửi clip lên BytePlus thật, theo dõi tiến độ, và lưu video về R2. */
+@Injectable()
+export class ArkService {
+  private readonly log = new Logger("Ark");
+  private readonly refreshing = new Set<string>();
+
+  constructor(@InjectRepository(ArkTask) private readonly tasks: Repository<ArkTask>, private readonly storage: StorageService) {}
+
+  private client() {
+    const e = env().ark;
+    return new ArkClient({ apiKey: e.apiKey, baseUrl: e.baseUrl });
+  }
+
+  status() {
+    const e = env().ark;
+    return { configured: !!e.apiKey, storage: this.storage.enabled, maxConcurrency: e.maxConcurrency, mentionStyle: e.mentionStyle };
+  }
+
+  /** @Tên trong prompt thành [Image n] hoặc [Audio n] theo thứ tự đính kèm (tên không có trong danh sách thì giữ nguyên). */
+  static mapMentions(prompt: string, images: string[], audios: string[]): string {
+    return prompt.replace(/@([A-Za-z][A-Za-z0-9]*)/g, (m, n: string) => {
+      const i = images.indexOf(n);
+      if (i >= 0) return `[Image ${i + 1}]`;
+      const a = audios.indexOf(n);
+      return a >= 0 ? `[Audio ${a + 1}]` : m;
+    });
+  }
+
+  async send(input: SendInput, userId: string | null) {
+    const e = env().ark;
+    if (!e.apiKey) throw new ServiceUnavailableException("Máy chủ chưa có ARK_API_KEY nên chưa gửi thật được.");
+    if (!this.storage.enabled) throw new ServiceUnavailableException("R2 chưa cấu hình: BytePlus cần link ảnh và audio tham chiếu từ R2.");
+
+    const project = input.project ?? "";
+    const clip = input.clip ?? "";
+    if (!SLUG.test(project)) throw new BadRequestException("Mã dự án không hợp lệ.");
+    if (!CLIP.test(clip)) throw new BadRequestException("Mã clip không hợp lệ.");
+    const prompt = (input.prompt ?? "").trim();
+    if (!prompt) throw new BadRequestException("Prompt trống.");
+    if (prompt.length > 15000) throw new BadRequestException("Prompt dài quá 15.000 ký tự.");
+
+    const model = (input.model ?? "2.5") as ModelKey;
+    const m = ARK_MODELS[model];
+    if (!m) throw new BadRequestException("Model không hợp lệ.");
+    const draft = !!input.draft;
+    if (draft && !m.draft) throw new BadRequestException("Chế độ thử (draft) chỉ có ở Seedance 2.5.");
+    const res = (draft ? "480p" : input.res ?? "720p") as Resolution;
+    if (!m.resolutions.includes(res)) throw new BadRequestException(`${m.label} không có độ phân giải ${res}.`);
+    const dur = Math.round(Number(input.dur));
+    if (!Number.isFinite(dur) || dur < 1 || dur > m.dur[1]) throw new BadRequestException(`${m.label} nhận thời lượng tối đa ${m.dur[1]} giây (thử được từ 1 giây).`);
+    const ratio = input.ratio ?? "9:16";
+    if (!RATIOS.includes(ratio)) throw new BadRequestException("Tỉ lệ khung hình không hợp lệ.");
+
+    const images = (input.images ?? []).map((x) => ({ name: x.name ?? "", key: x.key ?? "" }));
+    const audios = (input.audios ?? []).map((x) => ({ name: x.name ?? "", key: x.key ?? "" }));
+    for (const x of [...images, ...audios]) {
+      if (!NAME.test(x.name) || !KEY.test(x.key)) throw new BadRequestException(`Tài sản đính kèm không hợp lệ: ${x.name || "(không tên)"}.`);
+    }
+    if (images.length > m.maxImages) throw new BadRequestException(`${m.label} nhận tối đa ${m.maxImages} ảnh tham chiếu, đang có ${images.length}.`);
+    if (audios.length > m.maxAudio) throw new BadRequestException(`${m.label} nhận tối đa ${m.maxAudio} audio tham chiếu, đang có ${audios.length}.`);
+
+    // Giới hạn số clip chạy cùng lúc của cả máy chủ (tài khoản BytePlus có trần riêng)
+    const open = await this.tasks.count({ where: { status: In(OPEN) } });
+    if (open >= e.maxConcurrency) throw new HttpException(`Đang có ${open} clip chạy, tối đa ${e.maxConcurrency} cùng lúc. Chờ một clip xong rồi gửi tiếp.`, 429);
+
+    const text = e.mentionStyle === "bracket" ? ArkService.mapMentions(prompt, images.map((x) => x.name), audios.map((x) => x.name)) : prompt;
+    const sign = (k: string) => this.storage.urlFor(k, 24 * 3600);
+    const body = buildCreateBody({
+      model, prompt: text, ratio, resolution: res, duration: dur, draft, generateAudio: input.generateAudio ?? true,
+      imageUrls: await Promise.all(images.map((x) => sign(x.key))),
+      audioUrls: await Promise.all(audios.map((x) => sign(x.key))),
+    });
+
+    const est = costOf(model, res, ratio, dur);
+    const row = this.tasks.create({
+      projectId: project, clipId: clip, versionId: null, versionNo: Math.max(1, Math.round(Number(input.versionNo) || 1)),
+      arkTaskId: null, modelKey: model, model: m.apiId, resolution: res, draft, generateAudio: input.generateAudio ?? true, durationSec: dur,
+      status: "local_queued", tokens: tokensOf(dur, res, ratio), costUsd: est,
+      // Không lưu link đã ký (chứa chữ ký): chỉ lưu khóa tệp và prompt đã gửi
+      request: { ...body, content: [{ type: "text", text }, ...images.map((x) => ({ image: x.key, name: x.name })), ...audios.map((x) => ({ audio: x.key, name: x.name }))] },
+      response: null, createdBy: userId, submittedAt: null, finishedAt: null, videoKey: null, lastFrameKey: null, errorCode: null, errorMessage: null,
+    });
+    await this.tasks.save(row);
+
+    try {
+      const r = await this.client().createTask(body);
+      row.arkTaskId = r.id;
+      row.status = "queued";
+      row.submittedAt = new Date();
+    } catch (err) {
+      const ae = err as ArkError;
+      row.status = "failed";
+      row.errorCode = ae.code ?? "Error";
+      row.errorMessage = friendlyArkError(ae.message);
+      row.costUsd = 0;
+      row.finishedAt = new Date();
+      this.log.warn(`Gửi ${project}/${clip} lỗi: ${ae.code} ${ae.message}`);
+    }
+    await this.tasks.save(row);
+    return this.view(row);
+  }
+
+  async get(id: string) {
+    const row = await this.tasks.findOne({ where: { id } });
+    if (!row) throw new NotFoundException("Không thấy tác vụ này.");
+    return this.view(await this.refresh(row));
+  }
+
+  async cancel(id: string) {
+    const row = await this.tasks.findOne({ where: { id } });
+    if (!row) throw new NotFoundException("Không thấy tác vụ này.");
+    if (row.status !== "queued" || !row.arkTaskId) throw new BadRequestException("Chỉ hủy được tác vụ đang xếp hàng ở BytePlus (chưa chạy).");
+    try {
+      await this.client().cancelTask(row.arkTaskId);
+    } catch (err) {
+      throw new BadRequestException(`BytePlus không cho hủy: ${(err as Error).message}`);
+    }
+    row.status = "cancelled";
+    row.costUsd = 0;
+    row.finishedAt = new Date();
+    await this.tasks.save(row);
+    return this.view(row);
+  }
+
+  /** Hỏi BytePlus trạng thái mới nhất của một tác vụ đang mở; xong thì tải video và khung cuối về R2. */
+  private async refresh(row: ArkTask): Promise<ArkTask> {
+    if (!OPEN.includes(row.status) || !row.arkTaskId || this.refreshing.has(row.id)) return row;
+    this.refreshing.add(row.id);
+    try {
+      let info: ArkTaskInfo;
+      try {
+        info = await this.client().getTask(row.arkTaskId);
+      } catch (err) {
+        this.log.warn(`Hỏi trạng thái ${row.arkTaskId} lỗi: ${(err as Error).message}`);
+        return row; // lỗi mạng thoáng qua: giữ trạng thái cũ, lần hỏi sau sẽ thử lại
+      }
+      row.response = info as Record<string, unknown>;
+      if (info.status === "queued" || info.status === "running") {
+        row.status = info.status;
+      } else if (info.status === "succeeded") {
+        const tokens = info.usage?.completion_tokens ?? row.tokens;
+        row.tokens = tokens;
+        row.costUsd = costFromTokens(row.modelKey, row.resolution, tokens);
+        const base = `videos/${row.projectId}/${row.clipId}/${row.id}`;
+        try {
+          if (info.content?.video_url) row.videoKey = await this.copyToR2(info.content.video_url, `${base}.mp4`, "video/mp4");
+          if (info.content?.last_frame_url) row.lastFrameKey = await this.copyToR2(info.content.last_frame_url, `${base}-last.png`, "image/png");
+          row.status = "succeeded";
+          row.finishedAt = new Date();
+        } catch (err) {
+          // Link của BytePlus chỉ sống 24 giờ: chưa lưu được thì để mở và thử lại ở lần hỏi sau
+          this.log.warn(`Chưa lưu được video ${row.id} về R2: ${(err as Error).message}`);
+        }
+      } else {
+        row.status = info.status as TaskStatus;
+        row.errorCode = info.error?.code ?? null;
+        row.errorMessage = info.error?.message ?? null;
+        row.costUsd = 0; // theo tài liệu: tác vụ lỗi hoặc bị chặn kiểm duyệt không tính phí
+        row.finishedAt = new Date();
+      }
+      await this.tasks.save(row);
+      return row;
+    } finally {
+      this.refreshing.delete(row.id);
+    }
+  }
+
+  private async copyToR2(url: string, key: string, type: string): Promise<string> {
+    const r = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const buf = Buffer.from(await r.arrayBuffer());
+    await this.storage.put(key, buf, type, buf.length);
+    return key;
+  }
+
+  private async view(t: ArkTask) {
+    const url = async (k: string | null) => (k ? this.storage.urlFor(k, 3600).catch(() => null) : null);
+    return {
+      id: t.id, status: t.status, clip: t.clipId, project: t.projectId, version: t.versionNo, draft: t.draft,
+      model: t.modelKey, res: t.resolution, dur: t.durationSec, tokens: t.tokens, costUsd: t.costUsd,
+      videoUrl: await url(t.videoKey), lastFrameUrl: await url(t.lastFrameKey),
+      errorCode: t.errorCode, errorMessage: t.errorMessage,
+      createdAt: t.createdAt, finishedAt: t.finishedAt,
+    };
+  }
+}
