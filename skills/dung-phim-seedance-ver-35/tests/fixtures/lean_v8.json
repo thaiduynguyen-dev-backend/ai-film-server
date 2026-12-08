@@ -1,0 +1,912 @@
+{
+ "stations": {
+  "PhongkyMaster": {
+   "cam": [
+    0.0,
+    -3.5
+   ],
+   "look": [
+    0.0,
+    4.0
+   ]
+  },
+  "PhongkySau": {
+   "cam": [
+    0.0,
+    3.7
+   ],
+   "look": [
+    0.0,
+    -4.0
+   ]
+  },
+  "PhongkyGoc": {
+   "cam": [
+    -4.3,
+    -3.3
+   ],
+   "look": [
+    4.0,
+    3.0
+   ]
+  },
+  "PhongkyTrai": {
+   "cam": [
+    4.2,
+    0.0
+   ],
+   "look": [
+    -5.0,
+    0.0
+   ]
+  },
+  "PhongkyPhai": {
+   "cam": [
+    -4.2,
+    0.0
+   ],
+   "look": [
+    5.0,
+    0.0
+   ]
+  }
+ },
+ "objs": [
+  {
+   "id": "SigningTable",
+   "bien_the": "Phongky_Evening_Intact",
+   "loai": "CO_DINH",
+   "kw": "signing table|long table",
+   "so_luong": "1",
+   "duy_nhat": "Có",
+   "hop": "-1.6,1.6,1.6,2.8",
+   "mat": "S,E,W",
+   "vi_tri_dung": "center of the north wall|1.2 m from the north wall",
+   "vi_tri_cam": "against the north wall|near the west wall|near the south door",
+   "trang_thai": "{}",
+   "nguon": "HO_SO",
+   "duyet": "",
+   "chieu_mo": "",
+   "anh_sau_cua": "",
+   "_r": 4
+  },
+  {
+   "id": "ExecutiveChairs",
+   "bien_the": "Phongky_Evening_Intact",
+   "loai": "CO_DINH",
+   "kw": "cognac leather chair|high-backed chair",
+   "so_luong": "2",
+   "duy_nhat": "",
+   "hop": "-1.1,2.9,1.1,3.7",
+   "mat": "N",
+   "vi_tri_dung": "",
+   "vi_tri_cam": "",
+   "trang_thai": "{}",
+   "nguon": "HO_SO",
+   "duyet": "",
+   "chieu_mo": "",
+   "anh_sau_cua": "",
+   "_r": 5
+  },
+  {
+   "id": "PersianRug",
+   "bien_the": "Phongky_Evening_Intact",
+   "loai": "CO_DINH",
+   "kw": "navy Persian rug|Persian rug",
+   "so_luong": "1",
+   "duy_nhat": "",
+   "hop": "",
+   "mat": "",
+   "vi_tri_dung": "",
+   "vi_tri_cam": "",
+   "trang_thai": "{}",
+   "nguon": "HO_SO (tấm thảm trải sàn: người đứng và đi trên thảm, không phải vật chắn)",
+   "duyet": "",
+   "chieu_mo": "",
+   "anh_sau_cua": "",
+   "_r": 6
+  },
+  {
+   "id": "DoubleDoors",
+   "bien_the": "Phongky_Evening_Intact",
+   "loai": "CO_DINH",
+   "kw": "double oak door|double door",
+   "so_luong": "1",
+   "duy_nhat": "Có",
+   "hop": "-0.9,-4.0,0.9,-3.9",
+   "mat": "N",
+   "vi_tri_dung": "",
+   "vi_tri_cam": "",
+   "trang_thai": "{\"T1-1\": {\"start\": \"closed\", \"end\": \"both leaves swung open into the room\"}}",
+   "nguon": "T1-1.A2",
+   "duyet": "",
+   "chieu_mo": "vào trong",
+   "anh_sau_cua": "PhongkyNgoaiCuaChinh",
+   "_r": 7
+  },
+  {
+   "id": "EastWindows",
+   "bien_the": "Phongky_Evening_Intact",
+   "loai": "CO_DINH",
+   "kw": "arched window|floor-to-ceiling window",
+   "so_luong": "3",
+   "duy_nhat": "",
+   "hop": "4.9,-3.25,5.0,3.25",
+   "mat": "W",
+   "vi_tri_dung": "",
+   "vi_tri_cam": "",
+   "trang_thai": "{}",
+   "nguon": "HO_SO",
+   "duyet": "",
+   "chieu_mo": "",
+   "anh_sau_cua": "",
+   "_r": 8
+  },
+  {
+   "id": "WestBookcase",
+   "bien_the": "Phongky_Evening_Intact",
+   "loai": "CO_DINH",
+   "kw": "walnut bookcase|bookcase",
+   "so_luong": "1",
+   "duy_nhat": "Có",
+   "hop": "-5.0,-4.0,-4.6,4.0",
+   "mat": "E",
+   "vi_tri_dung": "",
+   "vi_tri_cam": "",
+   "trang_thai": "{}",
+   "nguon": "HO_SO",
+   "duyet": "",
+   "chieu_mo": "",
+   "anh_sau_cua": "",
+   "_r": 9
+  },
+  {
+   "id": "ChesterfieldSet",
+   "bien_the": "Phongky_Evening_Intact",
+   "loai": "CO_DINH",
+   "kw": "Chesterfield sofa|leather sofa|leather armchair",
+   "so_luong": "3",
+   "duy_nhat": "",
+   "hop": "-4.6,-2.3,-3.5,2.3",
+   "mat": "E,N",
+   "vi_tri_dung": "",
+   "vi_tri_cam": "",
+   "trang_thai": "{}",
+   "nguon": "HO_SO",
+   "duyet": "",
+   "chieu_mo": "",
+   "anh_sau_cua": "",
+   "_r": 10
+  },
+  {
+   "id": "Chandelier",
+   "bien_the": "Phongky_Evening_Intact",
+   "loai": "CO_DINH",
+   "kw": "crystal chandelier",
+   "so_luong": "1",
+   "duy_nhat": "Có",
+   "hop": "-0.4,-0.4,0.4,0.4",
+   "mat": "",
+   "vi_tri_dung": "center of the ceiling",
+   "vi_tri_cam": "",
+   "trang_thai": "{}",
+   "nguon": "HO_SO",
+   "duyet": "",
+   "chieu_mo": "",
+   "anh_sau_cua": "",
+   "_r": 11
+  },
+  {
+   "id": "Honuoc",
+   "bien_the": "Phongky_Evening_Intact",
+   "loai": "DAO_CU",
+   "kw": "marriage agreement|marriage document",
+   "so_luong": "1",
+   "duy_nhat": "Có",
+   "hop": "0.3,1.7,1.0,2.1",
+   "mat": "",
+   "vi_tri_dung": "on the signing table in front of Julian",
+   "vi_tri_cam": "on the floor|in anyone's hand",
+   "trang_thai": "{\"T1-1\": {\"start\": \"lying on the table in front of Julian\", \"end\": \"lying on the table, one ink dot on a corner\"}}",
+   "nguon": "T1-1.A1",
+   "duyet": "",
+   "chieu_mo": "",
+   "anh_sau_cua": "",
+   "_r": 12
+  },
+  {
+   "id": "Butmay",
+   "bien_the": "Phongky_Evening_Intact",
+   "loai": "DAO_CU",
+   "kw": "gold fountain pen|fountain pen",
+   "so_luong": "1",
+   "duy_nhat": "Có",
+   "hop": "",
+   "mat": "",
+   "vi_tri_dung": "",
+   "vi_tri_cam": "",
+   "trang_thai": "{\"T1-1\": {\"start\": \"in Julian's RIGHT hand above the agreement\", \"end\": \"lying on the signing table\"}}",
+   "nguon": "T1-1.A1",
+   "duyet": "",
+   "chieu_mo": "",
+   "anh_sau_cua": "",
+   "_r": 13
+  },
+  {
+   "id": "Hoso",
+   "bien_the": "Phongky_Evening_Intact",
+   "loai": "DAO_CU",
+   "kw": "black leather folder|folder",
+   "so_luong": "1",
+   "duy_nhat": "Có",
+   "hop": "",
+   "mat": "",
+   "vi_tri_dung": "",
+   "vi_tri_cam": "",
+   "trang_thai": "{\"T1-1\": {\"start\": \"in Elena's RIGHT hand\", \"end\": \"closed on the marble top of the signing table, west of the two people\"}}",
+   "nguon": "T1-1.A2",
+   "duyet": "",
+   "chieu_mo": "",
+   "anh_sau_cua": "",
+   "_r": 14
+  },
+  {
+   "id": "Lenhphongtoa",
+   "bien_the": "Phongky_Evening_Intact",
+   "loai": "DAO_CU",
+   "kw": "red asset freeze order|red order",
+   "so_luong": "1",
+   "duy_nhat": "Có",
+   "hop": "",
+   "mat": "",
+   "vi_tri_dung": "",
+   "vi_tri_cam": "",
+   "trang_thai": "{\"T1-1\": {\"start\": \"inside Elena's coat pocket\", \"end\": \"in Elena's LEFT hand\"}}",
+   "nguon": "T1-1.A5",
+   "duyet": "",
+   "chieu_mo": "",
+   "anh_sau_cua": "",
+   "_r": 15
+  },
+  {
+   "id": "Nhanbac",
+   "bien_the": "Phongky_Evening_Intact",
+   "loai": "DAO_CU",
+   "kw": "silver fleur-de-lis ring|silver ring",
+   "so_luong": "1",
+   "duy_nhat": "Có",
+   "hop": "",
+   "mat": "",
+   "vi_tri_dung": "",
+   "vi_tri_cam": "",
+   "trang_thai": "{\"T1-1\": {\"start\": \"on the RIGHT ring finger under the glove\", \"end\": \"on the RIGHT ring finger, bare hand lifted\"}}",
+   "nguon": "T1-1.A12",
+   "duyet": "",
+   "chieu_mo": "",
+   "anh_sau_cua": "",
+   "_r": 16
+  },
+  {
+   "id": "BlackGlove",
+   "bien_the": "Phongky_Evening_Intact",
+   "loai": "DI_DONG",
+   "kw": "black leather glove",
+   "so_luong": "1",
+   "duy_nhat": "Có",
+   "hop": "",
+   "mat": "",
+   "vi_tri_dung": "",
+   "vi_tri_cam": "",
+   "trang_thai": "{\"T1-1\": {\"start\": \"on Elena's RIGHT hand\", \"end\": \"on the marble floor at Elena's feet\"}}",
+   "nguon": "DE-XUAT",
+   "duyet": "Đã duyệt",
+   "chieu_mo": "",
+   "anh_sau_cua": "",
+   "_r": 17
+  }
+ ],
+ "clips": {
+  "T1C03": {
+   "spec": {
+    "clip": "T1C03",
+    "canh": "T1-1",
+    "dur": 15,
+    "bien_the": "Phongky_Evening_Intact",
+    "frame": "KhungCuoiT1C02",
+    "frame_station": "PhongkyTrai",
+    "refs": [
+     "Elena",
+     "Julian",
+     "Chloe",
+     "Butmay",
+     "Lenhphongtoa"
+    ],
+    "voices": [
+     "Elena",
+     "Julian"
+    ],
+    "open": "It continues the previous clip: the first shot is a different angle on the next beat and the action carries on without a break.",
+    "scene": "Elena holds a red order out to Chloe; Julian slams the pen down and steps between.",
+    "speak": "Each speaker talks only in their own close-up, only the words in braces; everyone else keeps their lips closed.",
+    "contact": "Every hit has a cause: nobody strikes anybody; nobody touches anybody; Julian touches only the pen and the table.",
+    "start": "Elena facing north, the black folder on the table top, black-gloved hand hanging; Julian at the south side of the table facing south, gold fountain pen in his RIGHT hand; Chloe half a step behind him, hands clasped in front of her belly.",
+    "start_xy": {
+     "Elena": [
+      0.3,
+      -0.4
+     ],
+     "Julian": [
+      0.9,
+      1.0
+     ],
+     "Chloe": [
+      0.0,
+      1.35
+     ]
+    },
+    "sound": "No background music. Ambience: faint room tone under every line. Effects: <paper snapping open> at 0.7 s, <a pen slamming on marble> at 6.1 s, <one firm footstep> at 6.6 s. Dialogue at 3.1 s {Your family name is stolen, Chloe.} Elena. Dialogue at 7.1 s {Speak carefully. That is the Valois heiress.} Julian. Dialogue at 10.1 s {She's an imposter with a forged pedigree.} Elena. Natural English.",
+    "final": "FINAL CHECK: three people, six cuts on the action, the red sheet reads only the stated line, each close-up shows only its speaker, nobody touches anybody, no sky.",
+    "phan_bien": "A5: Elena rút lệnh bằng tay TRÁI từ túi trong áo (kịch bản: 'tay trái giơ thẳng'); găng chỉ ở tay phải nên tay trái để trần. A6: Julian chắn nửa bước giữa Elena và Chloe; Chloe đứng ngay sau anh (đề xuất tối thiểu).",
+    "muc_rui_ro": "Trung bình",
+    "shots": [
+     {
+      "t0": 0.0,
+      "t1": 2.0,
+      "st": "PhongkySau",
+      "kind": "medium close-up of Elena",
+      "cam": "quick handheld push-in, about 0.2 m",
+      "desc": "medium close-up of Elena, chest up, seen from the front, background: the location image PhongkySau.",
+      "in": "Elena from the chest up in the long navy coat, her black-gloved RIGHT hand hanging low at the frame edge, her eyes on Chloe below the lower edge; the smoke-grey door wall far behind",
+      "action": "At 0.2 s Elena's LEFT hand slides inside the front of her navy coat. At 0.7 s she draws out a folded red sheet and snaps it open. At 1.3 s her LEFT arm extends straight out toward the lower edge of the frame, the red sheet held out flat. At 1.8 s the arm holds still.",
+      "end": "Elena with her LEFT arm straight out holding the red order.",
+      "events": [
+       {
+        "id": "rut_lenh",
+        "kw": [
+         "draws out a folded red sheet",
+         "snaps it open"
+        ],
+        "after": "Elena already holds the open red order",
+        "moves": [
+         "Elena"
+        ]
+       }
+      ],
+      "n": 1,
+      "lean_head": "medium close-up of Elena, chest up, from the front, background @PhongkySau, her eyes on Chloe below the lower edge.",
+      "lean_action": "At 0.7 s her LEFT hand slides inside the front of her navy coat and draws out a folded red sheet, snapping it open. At 1.3 s her LEFT arm extends straight out toward the lower edge of the frame, the sheet held out flat."
+     },
+     {
+      "t0": 2.0,
+      "t1": 3.0,
+      "st": "PhongkySau",
+      "kind": "close-up of the red order sheet",
+      "cam": "quick handheld push-in, about 0.1 m",
+      "desc": "close-up of the red order sheet held in Elena's LEFT hand, background: the location image PhongkySau.",
+      "in": "the open red sheet held flat in Elena's LEFT hand, its bold white capitals readable; the door wall far behind",
+      "action": "At 2.1 s the red sheet trembles slightly in Elena's LEFT hand, its printed line clearly readable. At 2.7 s it holds.",
+      "end": "The red order sheet steady in Elena's LEFT hand with the printed line readable.",
+      "n": 2,
+      "lean_head": "close-up of the red sheet in Elena's LEFT hand, background @PhongkySau.",
+      "lean_action": "It trembles slightly; its bold white printed capitals read exactly: ASSET FREEZE ORDER: VALOIS TRUST."
+     },
+     {
+      "n": 3,
+      "t0": 3.0,
+      "t1": 6.0,
+      "st": "PhongkySau",
+      "kind": "close-up of Elena",
+      "cam": "steady handheld push-in, about 0.1 m",
+      "desc": "close-up of Elena, three-quarter view, face filling the frame, background: the location image PhongkySau.",
+      "in": "Elena's face three-quarter front, long ash-blond hair, navy coat collar; the smoke-grey door wall far behind",
+      "action": "At 3.1 s Elena says in a low, cutting voice, her eyes on Chloe below the lower edge: {Your family name is stolen, Chloe.} At 5.4 s she holds still, lips closed.",
+      "end": "Elena with her eyes on Chloe, lips closed."
+     },
+     {
+      "t0": 6.0,
+      "t1": 7.0,
+      "st": "PhongkyTrai",
+      "kind": "wide shot of the three people",
+      "cam": "quick handheld push-in, about 0.3 m",
+      "desc": "wide shot that uses the location image PhongkyTrai as the view of the room. Julian steps between the other two.",
+      "in": [
+       {
+        "person": {
+         "name": "Elena",
+         "depth": "mid-ground",
+         "pose": "standing upright",
+         "lh": "holding the red order out",
+         "rh": "black-gloved hand hanging",
+         "feet": "black ankle boots",
+         "eyes": "eyes on Chloe",
+         "xy": [
+          0.3,
+          -0.4
+         ],
+         "facing": 90,
+         "nguon": "T1-1.A5"
+        }
+       },
+       {
+        "person": {
+         "name": "Julian",
+         "depth": "mid-ground",
+         "pose": "standing, then stepping forward",
+         "lh": "resting flat on the marble top",
+         "rh": "holding the gold fountain pen",
+         "feet": "black patent oxford shoes",
+         "eyes": "eyes on Elena",
+         "xy": [
+          0.9,
+          1.0
+         ],
+         "facing": 270,
+         "nguon": "T1-1.A6"
+        }
+       },
+       {
+        "person": {
+         "name": "Chloe",
+         "depth": "mid-ground",
+         "pose": "standing upright",
+         "lh": "hands clasped at her belly",
+         "rh": "hands clasped at her belly",
+         "feet": "black high heels with red soles",
+         "eyes": "eyes on the red sheet",
+         "xy": [
+          0.0,
+          1.35
+         ],
+         "facing": 270,
+         "nguon": "T1-1.A4",
+         "rel": "half a step behind Julian, on his left"
+        }
+       }
+      ],
+      "action": "At 6.1 s Julian slams the gold fountain pen down on the table top. At 6.5 s he steps forward half a pace to stand between Elena and Chloe. At 6.8 s he settles, chest square to Elena.",
+      "end": "Julian planted between Elena and Chloe, chest square to Elena, the pen on the table behind him.",
+      "events": [
+       {
+        "id": "but_xuong",
+        "kw": [
+         "slams the gold fountain pen"
+        ],
+        "after": "the pen already lies on the table",
+        "moves": [
+         "Julian"
+        ]
+       },
+       {
+        "id": "julian_buoc",
+        "kw": [
+         "steps forward half a pace"
+        ],
+        "after": "Julian already stands between them",
+        "moves": [
+         "Julian"
+        ]
+       }
+      ],
+      "n": 4,
+      "lean_head": "wide shot in the view of @PhongkyTrai.",
+      "lean_action": "At 6.1 s Julian slams the gold pen down on the table top, then at 6.5 s steps forward half a pace to stand between Elena and Chloe, chest square to Elena. Elena holds the red order out; Chloe stands half a step behind Julian."
+     },
+     {
+      "n": 5,
+      "t0": 7.0,
+      "t1": 10.0,
+      "st": "PhongkyMaster",
+      "kind": "close-up of Julian",
+      "cam": "steady handheld push-in, about 0.1 m",
+      "desc": "close-up of Julian, three-quarter view, face filling the frame, background: the location image PhongkyMaster.",
+      "in": "Julian's face three-quarter front, black bow tie, thin scar at the end of his right eyebrow; the walnut wall far behind",
+      "action": "At 7.1 s Julian growls, glaring at Elena below the lower edge: {Speak carefully. That is the Valois heiress.} At 9.5 s his jaw clamps, lips closed.",
+      "end": "Julian glaring at Elena, jaw clamped, lips closed."
+     },
+     {
+      "n": 6,
+      "t0": 10.0,
+      "t1": 14.0,
+      "st": "PhongkySau",
+      "kind": "close-up of Elena",
+      "cam": "steady handheld push-in, about 0.1 m",
+      "desc": "close-up of Elena, three-quarter view, face filling the frame, background: the location image PhongkySau.",
+      "in": "Elena's face three-quarter front, long ash-blond hair, navy coat collar; the smoke-grey door wall far behind",
+      "action": "At 10.1 s Elena answers with a cold smile, eyes on Julian: {She's an imposter with a forged pedigree.} At 13.5 s her smile fades.",
+      "end": "Elena with her eyes on Julian, lips closed."
+     }
+    ],
+    "text_on_screen": [
+     {
+      "code": "TXT-01",
+      "where": "the red asset freeze order sheet",
+      "text": "ASSET FREEZE ORDER: VALOIS TRUST"
+     }
+    ],
+    "tail": {
+     "dur": 1.0,
+     "station": "PhongkyTrai",
+     "people": [
+      {
+       "person": {
+        "name": "Julian",
+        "depth": "mid-ground",
+        "pose": "standing upright",
+        "lh": "at his side",
+        "rh": "hanging empty",
+        "feet": "black patent oxford shoes",
+        "eyes": "eyes on Elena",
+        "xy": [
+         0.35,
+         0.55
+        ],
+        "facing": 270,
+        "nguon": "T1-1.A6",
+        "rel": "between Elena and Chloe"
+       }
+      }
+     ],
+     "items": "the agreement and the pen on the table; the bookcase; the windows"
+    },
+    "lean": {
+     "ref_state": "Elena stands about two metres from the signing table facing north, black-gloved hand hanging; Julian stands at the south side of the table, gold pen in his RIGHT hand; Chloe stands half a step behind him on his left, hands clasped in front of her belly.",
+     "final": "the camera stands on the east side of the room looking west, in the view of @PhongkyTrai. Elena, Julian and Chloe all stand on the SAME near (south) side of the signing table, nobody behind it or between it and the north wall. From left to right in the frame: Elena, facing Julian and holding the red order out in her LEFT hand; Julian, a short distance in front of Elena and away from the table, chest square to her, arms at his sides; Chloe, close behind Julian. The three hold still, no story event, no speech.",
+     "cont": "Exactly three people, nobody duplicated, nobody touches anybody (Julian touches only the pen and the table), the room does not change. The red sheet reads only the line above. No other text, subtitles, logos or music.",
+     "effects": "paper snapping open at 0.7 s, a pen slamming on marble at 6.1 s, one firm footstep at 6.6 s",
+     "tail_xy": {
+      "Elena": [
+       0.3,
+       -0.4
+      ],
+      "Julian": [
+       0.35,
+       0.55
+      ],
+      "Chloe": [
+       0.0,
+       1.35
+      ]
+     },
+     "tail_station": "PhongkyTrai",
+     "summary": "Elena confronts Chloe in the signing room by holding out a red asset freeze order, and Julian slams down his pen and steps between them."
+    }
+   },
+   "prompt": "Live-action film look, 6 hard cuts, real-time speed. Elena confronts Chloe in the signing room by holding out a red asset freeze order, and Julian slams down his pen and steps between them. Fully enclosed signing room with a plaster ceiling and chandelier, no sky. Warm champagne chandelier light from above, cool blue window rim light, teal and amber tones, natural skin, no plastic gloss.\n\nREFERENCES\n@Elena: her face, hairstyle and clothing exactly as in the image; ignore the background.\n@Julian: his face, hairstyle and clothing exactly as in the image; ignore the background.\n@Chloe: her face, hairstyle and clothing exactly as in the image; ignore the background.\n@Butmay: the gold fountain pen exactly as in the image.\n@Lenhphongtoa: the red asset freeze order sheet exactly as in the image.\n@PhongkySau, @PhongkyTrai, @PhongkyMaster: the room as seen from three sides; each shot uses the view named in it.\n@KhungCuoiT1C02: reference for the positions and state of the characters: Elena stands about two metres from the signing table facing north, black-gloved hand hanging; Julian stands at the south side of the table, gold pen in his RIGHT hand; Chloe stands half a step behind him on his left, hands clasped in front of her belly.\n@ElenaVoice, @JulianVoice: the voices of Elena and Julian.\n\nSHOTS (hard cut on the action, no pause across any cut)\nShot 1, 2 s: medium close-up of Elena, chest up, from the front, background: the location image PhongkySau, her eyes on Chloe below the lower edge. At 0.7 s her LEFT hand slides inside the front of her navy coat and draws out a folded red sheet, snapping it open. At 1.3 s her LEFT arm extends straight out toward the lower edge of the frame, the sheet held out flat. Quick handheld push-in, about 0.2 m.\nShot 2, 1 s: close-up of the red sheet in Elena's LEFT hand, background: the location image PhongkySau. It trembles slightly; its bold white printed capitals read exactly: ASSET FREEZE ORDER: VALOIS TRUST.\nShot 3, 3 s: close-up of Elena, three-quarter view, background: the location image PhongkySau. At 3.1 s Elena says in a low, cutting voice, her eyes on Chloe below the lower edge: {Your family name is stolen, Chloe.} At 5.4 s she holds still, lips closed.\nShot 4, 1 s: wide shot in the view of the location image PhongkyTrai. At 6.1 s Julian slams the gold pen down on the table top, then at 6.5 s steps forward half a pace to stand between Elena and Chloe, chest square to Elena. Elena holds the red order out; Chloe stands half a step behind Julian. Quick handheld push-in, about 0.3 m.\nShot 5, 3 s: close-up of Julian, three-quarter view, background: the location image PhongkyMaster. At 7.1 s Julian growls, glaring at Elena below the lower edge: {Speak carefully. That is the Valois heiress.} At 9.5 s his jaw clamps, lips closed.\nShot 6, 4 s: close-up of Elena, three-quarter view, background: the location image PhongkySau. At 10.1 s Elena answers with a cold smile, eyes on Julian: {She's an imposter with a forged pedigree.} At 13.5 s her smile fades.\nShot 7, 1 s, final frame, static wide shot: the camera stands on the east side of the room looking west, in the view of the location image PhongkyTrai. Elena, Julian and Chloe all stand on the SAME near (south) side of the signing table, nobody behind it or between it and the north wall. From left to right in the frame: Elena, facing Julian and holding the red order out in her LEFT hand; Julian, a short distance in front of Elena and away from the table, chest square to her, arms at his sides; Chloe, close behind Julian. The three hold still, no story event, no speech.\n\nON-SCREEN TEXT\nRender each text below exactly as written, letter by letter, in clean legible print, on the named object; no other text appears anywhere in the video.\nTXT-01 | the red asset freeze order sheet | \"ASSET FREEZE ORDER: VALOIS TRUST\"\n\nAUDIO\n(No music) Faint room tone under each line. Effects: <paper snapping open at 0.7 s>, <a pen slamming on marble at 6.1 s>, <one firm footstep at 6.6 s>. Speak only the words in braces, each in its own shot, in English, in the speaker's voice. All speech is finished before 13.2 s; from 13.2 s to the end, no voice, no breath, only room tone.\n\nCONTINUITY\nExactly three people, nobody duplicated, nobody touches anybody (Julian touches only the pen and the table), the room does not change. The red sheet reads only the line above. No other text, subtitles, logos or music."
+  },
+  "T1C06": {
+   "spec": {
+    "clip": "T1C06",
+    "canh": "T1-1",
+    "dur": 13,
+    "bien_the": "Phongky_Evening_Intact",
+    "frame": "KhungCuoiT1C05",
+    "frame_station": "PhongkyPhai",
+    "refs": [
+     "Elena",
+     "Julian",
+     "Chloe",
+     "Nhanbac",
+     "Lenhphongtoa"
+    ],
+    "voices": [
+     "Julian",
+     "Chloe"
+    ],
+    "open": "It continues the previous clip: the first shot is a different angle on the next beat and the action carries on without a break.",
+    "scene": "Julian demands to know who Elena is; she pulls off her right glove and shows the silver fleur-de-lis ring; Chloe lets go of Julian and whispers; Julian names the Valois crest.",
+    "speak": "Each speaker talks only in their own shot, only the words in braces; everyone else keeps their lips closed.",
+    "contact": "Every hit has a cause: nobody strikes anybody; Elena touches only her own glove; Chloe releases Julian's arm; nobody else touches anybody.",
+    "start": "Julian turned toward the south doors, chest heaving; Chloe close behind him on his left, both hands gripping his LEFT upper arm; Elena about two metres from the table, black-gloved on the RIGHT hand, the red order held in her LEFT hand.",
+    "start_xy": {
+     "Elena": [
+      0.3,
+      -0.4
+     ],
+     "Julian": [
+      0.35,
+      0.55
+     ],
+     "Chloe": [
+      0.05,
+      1.0
+     ]
+    },
+    "sound": "No background music. Ambience: faint room tone, lowering under every spoken line. Effects: <leather glove peeling off fingers> at 3.1 s, <a soft glove drop on marble> at 3.7 s. Dialogue at 0.2 s {Who the hell are you?} Julian. Dialogue at 6.2 s {It can't be...} Chloe. Dialogue at 8.7 s {That crest is Valois.} Julian. Natural English.",
+    "final": "FINAL CHECK: three people, four cuts, the ring is silver with a fleur-de-lis crest on the RIGHT ring finger, each shot shows only its speaker where it speaks, no sky.",
+    "phan_bien": "M07: găng phải rơi xuống sàn dưới chân Elena (kịch bản chỉ nói 'tháo găng'). Nhẫn ở ngón áp út tay PHẢI (kịch bản 'ngón áp út' không nói tay; theo hồ sơ nhân vật là tay phải). A13: Chloe buông tay khỏi Julian, tay thả xuống sườn.",
+    "muc_rui_ro": "Trung bình",
+    "shots": [
+     {
+      "n": 1,
+      "t0": 0.0,
+      "t1": 2.0,
+      "st": "PhongkyMaster",
+      "kind": "close-up of Julian",
+      "cam": "steady handheld push-in, about 0.1 m",
+      "desc": "close-up of Julian, three-quarter view, face filling the frame, background: the location image PhongkyMaster.",
+      "in": "Julian's face three-quarter front, black bow tie, thin scar at the end of his right eyebrow; the walnut wall far behind",
+      "action": "At 0.2 s Julian demands hoarsely, his chest still heaving, his eyes locked on Elena below the lower edge: {Who the hell are you?} At 1.5 s his nostrils flare, lips closed.",
+      "end": "Julian with flared nostrils, eyes on Elena below the lower edge, lips closed."
+     },
+     {
+      "t0": 2.0,
+      "t1": 4.0,
+      "st": "PhongkySau",
+      "kind": "medium close-up of Elena",
+      "cam": "quick handheld push-in, about 0.2 m",
+      "desc": "medium close-up of Elena, chest up, seen from the front, with the location image PhongkySau as the far background.",
+      "in": "Elena from the chest up in the long navy coat, her chin lifted, the red order held low in her LEFT hand at the edge of the frame, her black-gloved RIGHT hand at her chest; the door wall far behind her",
+      "action": "At 2.2 s Elena lifts her chin. At 2.6 s her bare LEFT hand lowers the red order to her side and her RIGHT hand pinches the fingertips of the black glove. At 3.1 s she pulls it off finger by finger; at 3.7 s the glove drops past the lower edge of the frame to the floor at her feet.",
+      "end": "Elena with her chin lifted, her bare RIGHT hand open at her chest, the glove gone.",
+      "n": 2,
+      "lean_head": "medium close-up of Elena, chest up, from the front, background @PhongkySau."
+     },
+     {
+      "t0": 4.0,
+      "t1": 5.0,
+      "st": "PhongkySau",
+      "kind": "extreme close-up of Elena's bare RIGHT hand",
+      "cam": "quick handheld push-in, about 0.1 m",
+      "desc": "extreme close-up of Elena's bare RIGHT hand with the location image PhongkySau as the far background.",
+      "in": "Elena's bare RIGHT hand open in front of her chest with the silver fleur-de-lis ring on the ring finger, the cuff of the navy coat; the door wall far behind",
+      "action": "At 4.2 s the bare RIGHT hand turns and the silver fleur-de-lis ring on the ring finger catches the light. At 4.9 s the hand holds still.",
+      "end": "The silver ring on Elena's RIGHT ring finger, her hand still.",
+      "n": 3,
+      "lean_head": "extreme close-up of Elena's bare RIGHT hand, background @PhongkySau."
+     },
+     {
+      "n": 4,
+      "t0": 5.0,
+      "t1": 8.0,
+      "st": "PhongkyMaster",
+      "kind": "close-up of Chloe",
+      "cam": "steady handheld push-in, about 0.1 m",
+      "desc": "close-up of Chloe, three-quarter view, face filling the frame, background: the location image PhongkyMaster.",
+      "in": "Chloe's face three-quarter front, wine-red curls, dark red lipstick, black lace collar; the walnut wall far behind",
+      "action": "At 5.3 s Chloe's hands drop away from Julian's arm and her eyes widen on the ring below the lower edge. At 6.2 s she whispers: {It can't be...} At 7.3 s her face goes slack, lips closed.",
+      "end": "Chloe with wide eyes on the ring below the lower edge, face slack, lips closed.",
+      "events": [
+       {
+        "id": "chloe_buong",
+        "kw": [
+         "hands drop away"
+        ],
+        "moves": [
+         "Chloe"
+        ]
+       }
+      ]
+     },
+     {
+      "t0": 8.0,
+      "t1": 12.0,
+      "st": "PhongkyTrai",
+      "kind": "medium shot of Julian",
+      "cam": "steady handheld push-in, about 0.2 m",
+      "desc": "medium shot in profile that uses the location image PhongkyTrai as the view of the room. Julian is the subject, with Chloe close behind him.",
+      "in": [
+       {
+        "person": {
+         "name": "Julian",
+         "depth": "mid-ground",
+         "pose": "standing upright, chest square to the south doors",
+         "lh": "at his side",
+         "rh": "hanging empty",
+         "feet": "black patent oxford shoes",
+         "eyes": "eyes on the ring",
+         "xy": [
+          0.35,
+          0.55
+         ],
+         "facing": 270,
+         "nguon": "T1-1.A14"
+        }
+       },
+       {
+        "person": {
+         "name": "Chloe",
+         "depth": "mid-ground",
+         "pose": "standing close behind Julian",
+         "lh": "hanging at her side",
+         "rh": "hanging at her side",
+         "feet": "black high heels with red soles",
+         "eyes": "eyes wide on the ring",
+         "xy": [
+          0.05,
+          1.0
+         ],
+         "facing": 270,
+         "nguon": "T1-1.A13",
+         "rel": "close behind Julian, on his left"
+        }
+       },
+       "the signing table"
+      ],
+      "action": "At 8.5 s Julian's gaze drops to the ring and his jaw clenches. At 8.7 s he says low and flat: {That crest is Valois.} At 10.2 s his jaw stays clenched, lips closed, and he holds still, eyes on the ring, until the cut.",
+      "end": "Julian with a clenched jaw, eyes on the ring, Chloe motionless behind him.",
+      "n": 5,
+      "lean_head": "medium shot in profile in the view of @PhongkyTrai, Julian the subject with Chloe close behind him."
+     }
+    ],
+    "tail": {
+     "dur": 1.0,
+     "station": "PhongkyTrai",
+     "add": [
+      {
+       "person": {
+        "name": "Elena",
+        "depth": "foreground",
+        "pose": "standing upright, chin lifted",
+        "lh": "holding the red order low",
+        "rh": "bare right hand open at her chest, silver ring on the ring finger",
+        "feet": "black ankle boots",
+        "eyes": "eyes on Julian",
+        "xy": [
+         0.3,
+         -0.4
+        ],
+        "facing": 90,
+        "nguon": "T1-1.A12"
+       }
+      }
+     ],
+     "items": "the black glove lying on the floor at Elena's feet; the agreement sheet and the pen on the table top; the bookcase; the arched windows"
+    },
+    "lean": {
+     "ref_state": "Elena stands on the left, facing Julian, holding the open red order out in her LEFT hand, black-gloved on the RIGHT hand; Julian stands in the middle, at the south side of the signing table, arms at his sides, looking at Elena; Chloe stands close beside him on his left, both hands pressed to her chest.",
+     "final": "the camera stands on the east side of the room looking west, in the view of @PhongkyTrai. Elena, Julian and Chloe all stand on the SAME near (south) side of the signing table, nobody behind it or between it and the north wall. From left to right in the frame: Elena, chin lifted, her bare RIGHT hand open at her chest with the silver ring, the red order held low in her LEFT hand, the black glove on the floor at her feet; Julian, a short distance from Elena and away from the table, jaw clenched, eyes on the ring; Chloe, close behind Julian on his left, arms hanging. The three hold still, no story event, no speech.",
+     "cont": "Exactly three people, nobody duplicated; Elena touches only her own glove; Chloe releases Julian's arm; nobody else touches anybody. The ring is silver with a fleur-de-lis crest on the RIGHT ring finger. No text, subtitles, logos or music.",
+     "tail_xy": {
+      "Elena": [
+       0.3,
+       -0.4
+      ],
+      "Julian": [
+       0.35,
+       0.55
+      ],
+      "Chloe": [
+       0.05,
+       1.0
+      ]
+     },
+     "tail_station": "PhongkyTrai",
+     "summary": "Elena pulls off her black glove to show the silver fleur-de-lis ring while Julian and Chloe react."
+    }
+   },
+   "prompt": "Live-action film look, 5 hard cuts, real-time speed. Elena pulls off her black glove to show the silver fleur-de-lis ring while Julian and Chloe react. Fully enclosed signing room with a plaster ceiling and chandelier, no sky. Warm champagne chandelier light from above, cool blue window rim light, teal and amber tones, natural skin, no plastic gloss.\n\nREFERENCES\n@Elena: her face, hairstyle and clothing exactly as in the image; ignore the background.\n@Julian: his face, hairstyle and clothing exactly as in the image; ignore the background.\n@Chloe: her face, hairstyle and clothing exactly as in the image; ignore the background.\n@Nhanbac: the silver fleur-de-lis ring exactly as in the image, worn on Elena's right ring finger under the glove.\n@Lenhphongtoa: the red asset freeze order sheet exactly as in the image.\n@PhongkyMaster, @PhongkySau, @PhongkyTrai: the room as seen from three sides; each shot uses the view named in it.\n@KhungCuoiT1C05: reference for the positions and state of the characters: Elena stands on the left, facing Julian, holding the open red order out in her LEFT hand, black-gloved on the RIGHT hand; Julian stands in the middle, at the south side of the signing table, arms at his sides, looking at Elena; Chloe stands close beside him on his left, both hands pressed to her chest.\n@JulianVoice, @ChloeVoice: the voices of Julian and Chloe.\n\nSHOTS (hard cut on the action, no pause across any cut)\nShot 1, 2 s: close-up of Julian, three-quarter view, background: the location image PhongkyMaster. At 0.2 s Julian demands hoarsely, his chest still heaving, his eyes locked on Elena below the lower edge: {Who the hell are you?} At 1.5 s his nostrils flare, lips closed.\nShot 2, 2 s: medium close-up of Elena, chest up, from the front, background: the location image PhongkySau. At 2.2 s Elena lifts her chin. At 2.6 s her bare LEFT hand lowers the red order to her side and her RIGHT hand pinches the fingertips of the black glove. At 3.1 s she pulls it off finger by finger; at 3.7 s the glove drops past the lower edge of the frame to the floor at her feet. Quick handheld push-in, about 0.2 m.\nShot 3, 1 s: extreme close-up of Elena's bare RIGHT hand, background: the location image PhongkySau. At 4.2 s the bare RIGHT hand turns and the silver fleur-de-lis ring on the ring finger catches the light. At 4.9 s the hand holds still. Quick handheld push-in, about 0.1 m.\nShot 4, 3 s: close-up of Chloe, three-quarter view, background: the location image PhongkyMaster. At 5.3 s Chloe's hands drop away from Julian's arm and her eyes widen on the ring below the lower edge. At 6.2 s she whispers: {It can't be...} At 7.3 s her face goes slack, lips closed.\nShot 5, 4 s: medium shot in profile in the view of the location image PhongkyTrai, Julian the subject with Chloe close behind him. At 8.5 s Julian's gaze drops to the ring and his jaw clenches. At 8.7 s he says low and flat: {That crest is Valois.} At 10.2 s his jaw stays clenched, lips closed, and he holds still, eyes on the ring, until the cut. Steady handheld push-in, about 0.2 m.\nShot 6, 1 s, final frame, static wide shot: the camera stands on the east side of the room looking west, in the view of the location image PhongkyTrai. Elena, Julian and Chloe all stand on the SAME near (south) side of the signing table, nobody behind it or between it and the north wall. From left to right in the frame: Elena, chin lifted, her bare RIGHT hand open at her chest with the silver ring, the red order held low in her LEFT hand, the black glove on the floor at her feet; Julian, a short distance from Elena and away from the table, jaw clenched, eyes on the ring; Chloe, close behind Julian on his left, arms hanging. The three hold still, no story event, no speech.\n\nAUDIO\n(No music) Faint room tone under each line. Effects: <leather glove peeling off fingers at 3.1 s>, <a soft glove drop on marble at 3.7 s>. Speak only the words in braces, each in its own shot, in English, in the speaker's voice. All speech is finished before 11.2 s; from 11.2 s to the end, no voice, no breath, only room tone.\n\nCONTINUITY\nExactly three people, nobody duplicated; Elena touches only her own glove; Chloe releases Julian's arm; nobody else touches anybody. The ring is silver with a fleur-de-lis crest on the RIGHT ring finger. No text, subtitles, logos or music."
+  },
+  "T1C07": {
+   "spec": {
+    "clip": "T1C07",
+    "canh": "T1-1",
+    "dur": 7,
+    "bien_the": "Phongky_Evening_Intact",
+    "frame": "KhungCuoiT1C06",
+    "frame_station": "PhongkyTrai",
+    "refs": [
+     "Elena",
+     "Julian",
+     "Chloe",
+     "Nhanbac",
+     "Lenhphongtoa"
+    ],
+    "voices": [
+     "Elena"
+    ],
+    "open": "It continues the previous clip: the first shot is a different angle on the next beat and the action carries on without a break.",
+    "scene": "Elena names Chloe her sister while holding the ring toward Julian; Chloe cringes away to the west bookcase; Julian freezes.",
+    "speak": "Only Elena speaks, only the words in braces, in her own close-up; Julian and Chloe keep their lips closed.",
+    "contact": "Every hit has a cause: nobody strikes anybody; nobody touches anybody.",
+    "start": "Elena about two metres from the table, her bare RIGHT hand open at her chest with the silver ring, the red order low in her LEFT hand, the black glove on the floor at her feet; Julian standing at the edge of the table facing south; Chloe close behind him on his left, hands hanging.",
+    "start_xy": {
+     "Elena": [
+      0.3,
+      -0.4
+     ],
+     "Julian": [
+      0.35,
+      0.55
+     ],
+     "Chloe": [
+      0.05,
+      1.0
+     ]
+    },
+    "sound": "No background music. Ambience: faint room tone, lowering under every spoken line; a hush after the last word. Effects: <quick shoe steps backing away on marble> at 4.2 s to 5.5 s. Dialogue at 0.2 s {Tell him who you actually are, Chloe... or should I say, sister?} Elena. Natural English.",
+    "final": "FINAL CHECK: three people, one cut, the last frame holds Elena with her RIGHT hand raised, Julian frozen at the table, Chloe against the west bookcase, no sky.",
+    "phan_bien": "A15: Chloe lùi sát tủ sách phía Tây (M06) bắt đầu trong lúc Elena nói D19 (ngoài khung ở shot 1); vị trí cuối là đề xuất tối thiểu (bắc ghế sofa, sát tủ). Kết tập đóng băng theo kịch bản.",
+    "muc_rui_ro": "Trung bình",
+    "shots": [
+     {
+      "n": 1,
+      "t0": 0.0,
+      "t1": 4.0,
+      "st": "PhongkySau",
+      "kind": "close-up of Elena",
+      "cam": "steady handheld push-in, about 0.1 m",
+      "desc": "close-up of Elena, three-quarter view, face filling the frame, background: the location image PhongkySau.",
+      "in": "Elena's face three-quarter front, long ash-blond hair, navy coat collar; the smoke-grey door wall far behind",
+      "action": "At 0.2 s Elena says with cold, even control, her eyes on Chloe below the lower edge, then shifting to Julian: {Tell him who you actually are, Chloe... or should I say, sister?} At 3.8 s she holds still, lips closed.",
+      "end": "Elena with her chin high and her eyes on Julian, lips closed."
+     },
+     {
+      "n": 2,
+      "t0": 4.0,
+      "t1": 7.0,
+      "st": "PhongkyTrai",
+      "kind": "wide shot of the three people",
+      "cam": "steady handheld push-in, about 0.2 m",
+      "desc": "wide shot that uses the location image PhongkyTrai as the view of the room. Elena, Julian and Chloe stand frozen apart across the room.",
+      "in": [
+       {
+        "person": {
+         "name": "Julian",
+         "depth": "mid-ground",
+         "pose": "standing frozen at the edge of the table",
+         "lh": "at his side",
+         "rh": "hanging empty",
+         "feet": "black patent oxford shoes",
+         "eyes": "eyes on the ring",
+         "xy": [
+          0.35,
+          0.55
+         ],
+         "facing": 270,
+         "nguon": "T1-1.A15"
+        }
+       },
+       {
+        "person": {
+         "name": "Elena",
+         "depth": "mid-ground",
+         "pose": "standing tall in the long navy coat, two metres from the table",
+         "lh": "holding the red order low",
+         "rh": "bare RIGHT arm raised, the silver ring held out toward Julian",
+         "feet": "black ankle boots",
+         "eyes": "eyes on Julian",
+         "xy": [
+          0.3,
+          -0.4
+         ],
+         "facing": 90,
+         "nguon": "T1-1.A15"
+        }
+       },
+       {
+        "person": {
+         "name": "Chloe",
+         "depth": "far background",
+         "pose": "shrunk back against the west bookcase",
+         "lh": "pressed flat against her collar",
+         "rh": "pressed flat against her collar",
+         "feet": "black high heels with red soles",
+         "eyes": "eyes wide on Elena",
+         "xy": [
+          -4.4,
+          3.2
+         ],
+         "facing": 0,
+         "nguon": "T1-1.A15",
+         "rel": "against the west bookcase, north of the Chesterfield set"
+        }
+       },
+       "the black glove on the floor at Elena's feet; the agreement and the pen on the table top"
+      ],
+      "action": "At 4.2 s Chloe backs away the last steps until her back meets the west bookcase, her hands pressed to her collar. At 5.0 s Elena stands rock still with her RIGHT arm raised, the ring held toward Julian. At 5.8 s Julian does not move, his eyes on the ring. At 6.4 s Chloe trembles against the bookcase. At 6.8 s all three hold still.",
+      "end": "Elena tall with her RIGHT hand raised toward Julian, Julian frozen at the table, Chloe cowering at the west bookcase.",
+      "lean_head": "wide shot in the view of @PhongkyTrai, Elena, Julian and Chloe frozen apart across the room."
+     }
+    ],
+    "lean": {
+     "ref_state": "Elena stands about two metres from the signing table, her bare RIGHT hand open at her chest with the silver ring, the red order low in her LEFT hand, the black glove on the floor at her feet; Julian stands a short distance from her, away from the table, jaw clenched; Chloe stands close behind him on his left, arms hanging.",
+     "cont": "Exactly three people, nobody duplicated, nobody touches anybody, the room does not change. No text, subtitles, logos or music.",
+     "tail_xy": {},
+     "tail_station": "PhongkyTrai",
+     "summary": "Elena calls Chloe her sister, and Chloe backs away until she meets the bookcase."
+    }
+   },
+   "prompt": "Live-action film look, 1 hard cut, real-time speed. Elena calls Chloe her sister, and Chloe backs away until she meets the bookcase. Fully enclosed signing room with a plaster ceiling and chandelier, no sky. Warm champagne chandelier light from above, cool blue window rim light, teal and amber tones, natural skin, no plastic gloss.\n\nREFERENCES\n@Elena: her face, hairstyle and clothing exactly as in the image; ignore the background.\n@Julian: his face, hairstyle and clothing exactly as in the image; ignore the background.\n@Chloe: her face, hairstyle and clothing exactly as in the image; ignore the background.\n@Nhanbac: the silver fleur-de-lis ring exactly as in the image, worn on Elena's right ring finger under the glove.\n@Lenhphongtoa: the red asset freeze order sheet exactly as in the image.\n@PhongkySau, @PhongkyTrai: the room as seen from two sides; each shot uses the view named in it.\n@KhungCuoiT1C06: reference for the positions and state of the characters: Elena stands about two metres from the signing table, her bare RIGHT hand open at her chest with the silver ring, the red order low in her LEFT hand, the black glove on the floor at her feet; Julian stands a short distance from her, away from the table, jaw clenched; Chloe stands close behind him on his left, arms hanging.\n@ElenaVoice: the voice of Elena.\n\nSHOTS (hard cut on the action, no pause across any cut)\nShot 1, 4 s: close-up of Elena, three-quarter view, background: the location image PhongkySau. At 0.2 s Elena says with cold, even control, her eyes on Chloe below the lower edge, then shifting to Julian: {Tell him who you actually are, Chloe... or should I say, sister?} At 3.8 s she holds still, lips closed.\nShot 2, 3 s: wide shot in the view of the location image PhongkyTrai, Elena, Julian and Chloe frozen apart across the room. At 4.2 s Chloe backs away the last steps until her back meets the west bookcase, her hands pressed to her collar. At 5.0 s Elena stands rock still with her RIGHT arm raised, the ring held toward Julian. At 5.8 s Julian does not move, his eyes on the ring. At 6.4 s Chloe trembles against the bookcase. At 6.8 s all three hold still. Steady handheld push-in, about 0.2 m.\n\nAUDIO\n(No music) Faint room tone under each line. Effects: <quick shoe steps backing away on marble at 4.2 s to 5.5 s>. Speak only the words in braces, each in its own shot, in English, in the speaker's voice.\n\nCONTINUITY\nExactly three people, nobody duplicated, nobody touches anybody, the room does not change. No text, subtitles, logos or music."
+  }
+ }
+}

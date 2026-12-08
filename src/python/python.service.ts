@@ -30,11 +30,11 @@ export class PythonService {
   }
 
   /** Các skill dựng phim có thể chọn để nhập kịch bản: thư mục con có SKILL.md và scripts/kiem_prompt.py. */
-  listSkills(): { id: string; name: string; version: string; format: "v9" | "v20" | "khác"; isDefault: boolean }[] {
+  listSkills(): { id: string; name: string; version: string; format: "v35" | "khác"; isDefault: boolean }[] {
     const root = this.skillsRoot;
     if (!existsSync(root)) return [];
     const def = resolve(this.skillsDir);
-    const out: { id: string; name: string; version: string; format: "v9" | "v20" | "khác"; isDefault: boolean }[] = [];
+    const out: { id: string; name: string; version: string; format: "v35" | "khác"; isDefault: boolean }[] = [];
     for (const d of readdirSync(root)) {
       const dir = join(root, d);
       try {
@@ -43,7 +43,7 @@ export class PythonService {
       const head = readFileSync(join(dir, "SKILL.md"), "utf8").slice(0, 1500);
       const desc = /^description:\s*"?(.*?)"?\s*$/m.exec(head)?.[1] ?? "";
       const ver = /ver[- ]?(\d+)/i.exec(d)?.[1] ?? "";
-      const format = existsSync(join(dir, "scripts", "doc_kich_ban.py")) ? "v20" : existsSync(join(dir, "scripts", "kb_tap_reader.py")) ? "v9" : "khác";
+      const format = existsSync(join(dir, "scripts", "kiem_mau_vang.py")) ? "v35" : "khác";
       out.push({ id: d, name: /^name:\s*"?([^"\r\n]+)"?/m.exec(head)?.[1] ?? d, version: ver ? `ver ${ver}` : desc.slice(0, 20), format, isDefault: resolve(dir) === def });
     }
     return out.sort((a, b) => Number(b.version.replace(/\D/g, "")) - Number(a.version.replace(/\D/g, "")));

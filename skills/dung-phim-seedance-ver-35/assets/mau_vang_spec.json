@@ -1,0 +1,109 @@
+{
+  "place": "signing room",
+  "summary": "Julian asks Elena why she stopped the test; she answers that a real Valois never flinches at cold steel and asks why he did; the room freezes on Elena staring at Julian, Julian gripping the knife and Chloe shaking in the corner",
+  "people": [
+    {
+      "name": "Elena",
+      "pron": "her"
+    },
+    {
+      "name": "Julian",
+      "pron": "his"
+    },
+    {
+      "name": "Chloe",
+      "pron": "her"
+    }
+  ],
+  "props": [
+    {
+      "name": "Vihop",
+      "label": "The black beaded clutch",
+      "owner": "Chloe"
+    },
+    {
+      "name": "Daobac",
+      "label": "The silver folding knife",
+      "owner": "Julian"
+    }
+  ],
+  "location": {
+    "label": "The signing room",
+    "views": [
+      "PhongkyMaster",
+      "PhongkySau"
+    ],
+    "kind": "closed"
+  },
+  "storyboard": {
+    "name": "StoryboardT2C07"
+  },
+  "voices": [
+    "Julian",
+    "Elena"
+  ],
+  "speakers": {
+    "1": "Julian",
+    "2": "Elena"
+  },
+  "subject_note": "Elena wears no gloves. Julian holds the open knife in his RIGHT hand.",
+  "shots": [
+    {
+      "n": 1,
+      "dur": 2,
+      "size": "medium shot of Julian",
+      "view": "PhongkyMaster",
+      "view_text": "the paneled wall of the room view PhongkyMaster",
+      "camera": "Steady handheld push-in, about 0.2 m",
+      "beats": [
+        {
+          "t": 0.2,
+          "text": "Julian, jaw clenched and knuckles whitening on the knife handle, says in English in a rough, low voice, his eyes on Elena below the lower edge: {Why did you stop the test?}"
+        },
+        {
+          "t": 1.6,
+          "text": "his brow knits, his eyes search her face, lips closed."
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "dur": 4,
+      "size": "close-up of Elena, three-quarter view",
+      "view": "PhongkySau",
+      "view_text": "the door side of the room view PhongkySau",
+      "camera": "Steady handheld push-in, about 0.1 m, keeping her face sharp",
+      "beats": [
+        {
+          "t": 2.2,
+          "text": "Elena, her chin lifted and shoulders square, says in English in a low, steady voice, her eyes on Julian below the lower edge: {A real Valois never flinches at cold steel. Why did you?}"
+        },
+        {
+          "t": 5.4,
+          "text": "she draws a slow breath, her gaze steady, lips closed."
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "dur": 3,
+      "size": "wide shot of the three people",
+      "view": "PhongkyMaster",
+      "view_mode": "in",
+      "camera": "Steady handheld push-in, about 0.2 m",
+      "beats": [
+        {
+          "t": 6.2,
+          "text": "Elena stands tall one step in front of the desk, chin lifted, staring at Julian, and Julian stands behind the desk gripping the knife handle, a faint red smear on the blade."
+        },
+        {
+          "t": 7.4,
+          "text": "Chloe, pressed into the corner at the right end of the wall behind the desk, pants and shivers, both arms around the clutch."
+        }
+      ]
+    }
+  ],
+  "sound": {
+    "effects": []
+  }
+}

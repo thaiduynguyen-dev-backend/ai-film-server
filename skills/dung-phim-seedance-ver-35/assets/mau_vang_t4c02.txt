@@ -1,0 +1,28 @@
+【Generation Goal】
+Generate a continuous live-action scene in Martha's study at night: to buy her adoptive mother's silence, Chloe takes a pen from her clutch and signs a half-million cheque while Martha mocks her. Hard cuts, real-time speed.
+
+【Reference Asset Roles】
+Chloe maps to @ChloeScarlet; use only her face, wine-red curls, scarlet silk dress, ivory fur coat.
+Martha maps to @Martha; use only her face, grey low bun, grey knit turtleneck, black cardigan.
+The beaded clutch maps to @Vihop; use only its structure, material, colour.
+The charcoal pen maps to @Butghiam; use only its structure, material, colour.
+The cheque maps to @SecTien; use only its paper and printed layout.
+The adoption folder maps to @HosoMartha; use only its structure, material, colour.
+@StoryboardT4C02 is a line-art storyboard of four panels, one per shot; use it only for each shot's camera angle, framing, who stands where, which way people face and what is behind them; do not copy its lines, borders or numbers; actions and expressions come only from the shot text.
+The study maps to @BietthuGocA and @BietthuGocB, two corner views of one room; use only space, materials, lighting.
+@ChloeVoice is Chloe's voice. @MarthaVoice is Martha's voice.
+
+【Subjects and Relationships】
+Two people: Chloe and Martha. Martha sits hunched in the tufted armchair behind the walnut desk facing the door wall, the adoption folder in front of her. Chloe stands at the plain side of the desk facing the fireplace wall; the closed beaded clutch lies on the green blotter between them.
+
+【Event Script】
+Shot 1, 3.5 s: medium close-up of Chloe, panel 1, the double door behind her in the room of BietthuGocB. Camera behind Martha's shoulder, 1.0 m away, 1.4 m high, tilted slightly down, looking toward the door wall, slow push-in ending on Chloe's face. At 0.2 s Chloe's LEFT hand steadies the clutch, her RIGHT thumb flicks the clasp and she draws out a slim black chequebook and the charcoal pen <clasp click>. At 0.9 s Chloe, eyes on Martha, lips tight, jaw set, says in English in a sharp, impatient voice: {Name it. I don't have all night.} At 3.2 s her lips close.
+Shot 2, 4 s: insert, panel 2, straight down at the blotter in the room of BietthuGocA. Camera 0.9 m above the blotter, top of frame toward the fireplace wall, slow push-in straight down ending on the cheque. Chloe's LEFT hand pins the cheque flat; her RIGHT hand clicks the pen <pen click> and signs a flourish on the cheque <ink scratch>. The open clutch sits at the lower edge of the frame. No one speaks.
+Shot 3, 3.5 s: medium close-up of Martha, panel 3, tufted armchair back and fireplace with gilt portrait behind her in the room of BietthuGocA. Camera at the door side, 1.6 m in front of the desk, 1.4 m high, looking toward the fireplace wall, slow push-in ending on Martha's face. Martha's trembling hands rest clasped on the folder. At 7.7 s Martha, eyes on Chloe's writing hand, a dry smirk on her thin lips, says in English in a low, raspy voice: {Greed makes you sloppy, little impostor.} At 9.9 s her lips close.
+Shot 4, 4 s: medium close-up of Chloe, panel 4, the double door behind her in the room of BietthuGocB. Camera behind Martha's shoulder, 1.0 m away, 1.4 m high, looking toward the door wall, slow push-in ending on Chloe and the cheque. At 11.4 s Chloe, chin raised, eyes flashing at Martha, says in English in a haughty, commanding voice: {Half a million. Take it and disappear.} Her RIGHT hand slides the cheque across the blotter toward Martha and lets the pen drop beside the clutch <pen clatter>; her LEFT hand rests on the clutch. At 13.8 s her lips close.
+
+【Sound】
+(No music) Rain on the windows, deep room tone. Speak only the words in braces, each in its own shot. All speech is finished before 14.2 s. No subtitles.
+
+【Maintain Consistency】
+Keep identities, clothing, props, room layout stable. The pen stays in Chloe's RIGHT hand until it drops. No text except the cheque's, no logos.

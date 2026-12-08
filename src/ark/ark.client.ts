@@ -82,6 +82,28 @@ export function buildCreateBody(i: CreateInput): Record<string, unknown> {
   return body;
 }
 
+/** Độ phân giải của bản cuối render từ draft (theo tài liệu BytePlus: chỉ 1080p hoặc 4K; tool chỉ dùng 1080p). */
+export const FINAL_RES: Resolution = "1080p";
+/** Draft tạo từ 28/10/2026 dùng được 14 ngày (trước đó 7 ngày), tính từ lúc tạo. */
+export const DRAFT_TTL_MS = 14 * 24 * 3600_000;
+
+/**
+ * Body render bản cuối từ một draft: chỉ có item draft_task, không gửi lại prompt, ảnh, audio, duration, ratio,
+ * generate_audio, seed (BytePlus báo lỗi nếu gửi lại, dù giá trị giống). Model phải trùng model của draft.
+ * Nguồn: docs.byteplus.com/docs/en/modelark/seedance-2-5 (mục Draft mode). Chưa gọi thử thật.
+ */
+export function buildFinalBody(i: { model: ModelKey; draftTaskId: string; returnLastFrame?: boolean; callbackUrl?: string }): Record<string, unknown> {
+  const body: Record<string, unknown> = {
+    model: ARK_MODELS[i.model].apiId,
+    content: [{ type: "draft_task", draft_task: { id: i.draftTaskId } }],
+    resolution: FINAL_RES,
+    return_last_frame: i.returnLastFrame ?? true,
+    watermark: false,
+  };
+  if (i.callbackUrl) body.callback_url = i.callbackUrl;
+  return body;
+}
+
 export class ArkClient {
   constructor(private readonly cfg: { apiKey: string; baseUrl: string }) {}
 
@@ -89,7 +111,7 @@ export class ArkClient {
     return !!this.cfg.apiKey;
   }
 
-  private async call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  private async call<T>(method: string, path: string, body?: unknown, timeoutMs = 30_000): Promise<T> {
     if (!this.cfg.apiKey) throw new ArkError(0, "NoApiKey", "Chưa cấu hình ARK_API_KEY.");
     let res: Response;
     try {
@@ -97,7 +119,7 @@ export class ArkClient {
         method,
         headers: { Authorization: `Bearer ${this.cfg.apiKey}`, "Content-Type": "application/json" },
         body: body === undefined ? undefined : JSON.stringify(body),
-        signal: AbortSignal.timeout(30_000),
+        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (e) {
       throw new ArkError(0, "NetworkError", `Không gọi được BytePlus: ${(e as Error).message}`);
@@ -115,6 +137,11 @@ export class ArkClient {
   /** Tạo task, trả về ID task (cgt-...). */
   async createTask(body: Record<string, unknown>): Promise<{ id: string }> {
     return this.call<{ id: string }>("POST", "/contents/generations/tasks", body);
+  }
+
+  /** Tạo ảnh (Seedream), trả về link ảnh có hạn 24 giờ. Đồng bộ, mất vài chục giây. */
+  createImage(body: Record<string, unknown>): Promise<{ data?: { url?: string; size?: string }[]; usage?: { generated_images?: number } }> {
+    return this.call("POST", "/images/generations", body, 120_000);
   }
 
   getTask(id: string): Promise<ArkTaskInfo> {

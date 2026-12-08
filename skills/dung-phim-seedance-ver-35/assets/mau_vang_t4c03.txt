@@ -1,0 +1,28 @@
+【Generation Goal】
+Generate a continuous live-action scene in Martha's study at night: Martha inspects Chloe's cheque, Chloe orders the records destroyed before dawn, and Martha coldly folds the cheque and tucks it into the folder ribbon. Hard cuts, real-time speed.
+
+【Reference Asset Roles】
+Chloe maps to @ChloeScarlet; use only her face, wine-red curls, scarlet silk dress, ivory fur coat.
+Martha maps to @Martha; use only her face, grey low bun, grey knit turtleneck, black cardigan.
+The beaded clutch maps to @Vihop; use only its structure, material, colour.
+The charcoal pen maps to @Butghiam; use only its structure, material, colour.
+The cheque maps to @SecTien; use only its paper and printed layout.
+The adoption folder maps to @HosoMartha; use only its structure, material, colour.
+@StoryboardT4C03 is a line-art storyboard of four panels, one per shot; use it only for each shot's camera angle, framing, who stands where, which way people face and what is behind them; do not copy its lines, borders or numbers; actions and expressions come only from the shot text.
+The study maps to @BietthuGocA and @BietthuGocB, two corner views of one room; use only space, materials, lighting.
+@ChloeVoice is Chloe's voice. @MarthaVoice is Martha's voice.
+
+【Subjects and Relationships】
+Two people: Chloe and Martha. Martha sits hunched in the armchair behind the walnut desk facing the door wall; Chloe stands at the plain side of the desk facing the fireplace wall. On the blotter: the signed cheque near Martha, the adoption folder with its black ribbon, the open clutch, and the charcoal pen lying beside it.
+
+【Event Script】
+Shot 1, 3 s: close-up, panel 1, in the room of BietthuGocA. Camera at the window-wall side, 0.8 m from the blotter, 1.2 m high, tilted down 25 degrees, looking toward the bookshelf wall, slow push-in ending on the cheque; the pen and open clutch in the foreground. Martha's RIGHT hand, trembling slightly, lifts the cheque from the blotter and holds it up; her LEFT hand rests on the folder <paper rustle>. No one speaks.
+Shot 2, 4 s: medium close-up of Chloe, panel 2, the double door behind her in the room of BietthuGocB. Camera behind Martha's shoulder, 1.0 m away, 1.4 m high, looking toward the door wall, slow push-in ending on Chloe's face. Chloe's LEFT hand rests on her hip, her RIGHT index finger points down at the folder. At 3.3 s Chloe, eyes boring into Martha's, chin high, says in English in a sharp, demanding voice: {Destroy the registry papers. Before dawn.} At 5.9 s her lips close.
+Shot 3, 4 s: medium close-up of Martha, panel 3, tufted armchair back and fireplace behind her in the room of BietthuGocA. Camera at the door side, 1.6 m in front of the desk, 1.4 m high, looking toward the fireplace wall, slow push-in ending on Martha's face. Martha folds the cheque in half with both hands. At 7.3 s Martha, eyes locked on Chloe's, thin lips barely moving, says in English in a low, raspy voice: {You think money erases where you came from?} At 10.5 s her lips close.
+Shot 4, 4 s: close-up, panel 4, same camera position and view as shot 1 in the room of BietthuGocA, slow pull-out ending on the folder. Martha's RIGHT hand slides the folded cheque under the black ribbon of the folder, then rests on it <paper slide>. The pen and open clutch stay in the foreground. No one speaks.
+
+【Sound】
+(No music) Rain on the windows, deep room tone. Speak only the words in braces, each in its own shot. All speech is finished before 11 s. No subtitles.
+
+【Maintain Consistency】
+Keep identities, clothing, props, room layout stable. The pen stays on the blotter beside the clutch. No text except the cheque's, no logos.

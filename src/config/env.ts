@@ -69,6 +69,8 @@ export function env() {
     ark: {
       apiKey: str("ARK_API_KEY"),
       baseUrl: str("ARK_BASE_URL", "https://ark.ap-southeast.bytepluses.com/api/v3").replace(/\/$/, ""),
+      /** Model tạo ảnh (Seedream). Mặc định 5.0 lite: ảnh có mặt người từ text-to-image của 5.0 lite/pro/flash được Seedance tin cậy, 5.5 thì chưa. */
+      imageModel: str("ARK_IMAGE_MODEL", "seedream-5-0-lite-260128"),
       maxConcurrency: num("ARK_MAX_CONCURRENCY", 3),
       pollSeconds: num("ARK_POLL_SECONDS", 10),
       /** Chuỗi bí mật gắn vào callback_url để chặn người lạ gọi giả */
@@ -80,8 +82,8 @@ export function env() {
     tools: {
       pythonBin: str("PYTHON_BIN", process.platform === "win32" ? "python" : "python3"),
       ffmpegBin: str("FFMPEG_BIN", "ffmpeg"),
-      /** Thư mục skill v9 (chứa scripts/kiem_prompt.py...). Mặc định nằm trong repo: server/skills (tạm thời, sẽ tách riêng sau). */
-      skillsDir: str("SKILLS_DIR") || "skills/dung-phim-seedance-ver-9",
+      /** Thư mục skill dựng phim mặc định (ver 35). Mặc định nằm trong repo: server/skills (tạm thời, sẽ tách riêng sau). */
+      skillsDir: str("SKILLS_DIR") || "skills/dung-phim-seedance-ver-35",
     },
   };
 }

@@ -1,0 +1,22 @@
+【Generation Goal】
+Generate one continuous live-action shot in Martha's study at night: Martha, seated behind her desk facing Chloe, names the orphanage in her own raspy voice and rises, hunched, planting both hands on the adoption folder. Real-time speed, no cuts.
+
+【Reference Asset Roles】
+Martha maps to @Martha; use only her face, grey low bun, grey knit turtleneck, black cardigan.
+The adoption folder maps to @HosoMartha; use only its structure, material, colour.
+@StoryboardT4C04 is a line-art storyboard; use only its FOURTH panel (rightmost) for camera angle, framing and what is behind Martha; ignore panels 1 to 3 and the raised folder; do not copy its lines, borders or numbers; actions and expressions come only from the shot text.
+Chloe maps to @ChloeScarlet, seen only from behind as a blurred shape; use only her wine-red curls and ivory fur coat.
+The study maps to @BietthuGocA, a corner view of the room; use only space, materials, lighting.
+@MarthaVoice is Martha's voice. Martha is the only speaker; Chloe does not speak.
+
+【Subjects and Relationships】
+Two people: Martha, elderly and hunched, seated in the tufted armchair behind the walnut desk, facing the door wall. The closed adoption folder with its black ribbon lies on the green blotter in front of her; the open beaded clutch and a charcoal pen lie on the blotter at the visitor side. Chloe stands at the plain side of the desk with her back to the camera, only her curls and fur shoulder visible, blurred, at the bottom-left edge of the frame.
+
+【Event Script】
+Shot 1, 4 s: medium close-up of Martha facing the camera, tufted armchair and the fireplace with the gilt portrait behind her in the room of BietthuGocA. Camera behind Chloe's shoulder, 1.0 m away, 1.4 m high, looking toward the fireplace wall, slow push-in ending on Martha's face; no door or door frame in the frame. At 0.6 s Martha, no smile, eyes narrowed and fixed on Chloe, brow lowered, jaw set, lips thin and barely moving, shoulders hunched, says in English in her own clear, raspy, elderly voice, slow, cold and hoarse, never surprised or friendly: {St. Jude's Orphanage. 2004.} At 1.0 s she pushes the chair back <chair scrape> and stands, hunched, both hands planting on the folder. At 2.2 s her lips close. From 2.2 s to 4 s she holds Chloe's gaze with a hard, unblinking stare, brow low, fingers pressed on the folder, breathing slowly. Nobody else speaks.
+
+【Sound】
+(No music) Rain on the windows, deep room tone. Speak only the words in braces, spoken by Martha alone in her own voice, never in Chloe's voice. All speech is finished before 4 s. No subtitles.
+
+【Maintain Consistency】
+Keep identities, clothing, the folder and room layout stable. No text except the folder's label, no logos.

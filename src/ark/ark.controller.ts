@@ -20,6 +20,24 @@ export class ArkController {
     return this.ark.send(body, user?.id ?? null);
   }
 
+  /** Tạo ảnh tài sản bằng Seedream từ prompt ảnh, lưu về R2. Tốn tiền thật (khoảng $0,035 mỗi ảnh). */
+  @Post("images")
+  generateImage(@Body() body: { project?: string; name?: string; prompt?: string; ratio?: string }) {
+    return this.ark.generateImage(body ?? {});
+  }
+
+  /** Render bản cuối (1080p) từ bản thử đã xong. Tốn tiền thật theo giá 1080p. */
+  @Post("tasks/:id/final")
+  finalize(@Param("id") id: string, @Body() body: { versionNo?: number }, @CurrentUser() user: User) {
+    return this.ark.finalize(id, body ?? {}, user?.id ?? null);
+  }
+
+  /** Lưu khung cuối gốc của clip thật thành ảnh tài sản (dùng làm tham chiếu cho clip sau). */
+  @Post("tasks/:id/last-frame")
+  lastFrame(@Param("id") id: string, @Body() body: { project?: string; name?: string }) {
+    return this.ark.lastFrameAsset(id, body ?? {});
+  }
+
   @Get("tasks/:id")
   get(@Param("id") id: string) {
     return this.ark.get(id);

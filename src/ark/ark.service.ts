@@ -5,7 +5,7 @@ import { env } from "../config/env";
 import type { ModelKey, Resolution, TaskStatus } from "../domain/types";
 import { ArkTask } from "../entities";
 import { StorageService } from "../storage/storage.service";
-import { ArkClient, ArkError, buildCreateBody, type ArkTaskInfo } from "./ark.client";
+import { ArkClient, ArkError, buildCreateBody, buildFinalBody, DRAFT_TTL_MS, FINAL_RES, type ArkTaskInfo } from "./ark.client";
 import { ARK_MODELS, costFromTokens, costOf, tokensOf } from "./ark.models";
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
@@ -20,6 +20,12 @@ export function friendlyArkError(msg: string): string {
   return msg;
 }
 
+/** Kích thước ảnh theo tỉ lệ cho Seedream 5.0 lite: tổng pixel phải từ 2560x1440 đến 4096x4096. */
+const IMAGE_SIZE: Record<string, string> = {
+  "16:9": "2560x1440", "9:16": "1440x2560", "1:1": "2048x2048", "4:3": "2304x1728", "3:4": "1728x2304", "21:9": "3136x1344",
+};
+/** Giá mỗi ảnh Seedream 5.0 lite (USD, theo bảng giá BytePlus). Ảnh lỗi hoặc bị chặn không tính. */
+const IMAGE_PRICE_USD = 0.035;
 const OPEN: TaskStatus[] = ["local_queued", "queued", "running"];
 const RATIOS = ["adaptive", "9:16", "16:9", "1:1", "4:3", "3:4", "21:9"];
 
@@ -131,6 +137,110 @@ export class ArkService {
     return this.view(row);
   }
 
+  /** Render bản cuối (1080p) từ một bản thử (draft) đã xong: bản cuối giữ đúng nội dung bản thử, tính tiền riêng theo 1080p. */
+  async finalize(draftId: string, input: { versionNo?: number }, userId: string | null) {
+    const e = env().ark;
+    if (!e.apiKey) throw new ServiceUnavailableException("Máy chủ chưa có ARK_API_KEY nên chưa gửi thật được.");
+    const d = await this.tasks.findOne({ where: { id: draftId } });
+    if (!d) throw new NotFoundException("Không thấy bản thử này.");
+    if (!d.draft) throw new BadRequestException("Tác vụ này không phải bản thử (draft).");
+    if (d.status !== "succeeded" || !d.arkTaskId) throw new BadRequestException("Bản thử chưa xong, chờ nó chạy xong rồi render bản cuối.");
+    const m = ARK_MODELS[d.modelKey];
+    if (!m || !m.resolutions.includes(FINAL_RES)) throw new BadRequestException(`${m?.label ?? d.modelKey} không có ${FINAL_RES}.`);
+    const born = (d.submittedAt ?? d.createdAt).getTime();
+    if (Date.now() > born + DRAFT_TTL_MS) throw new BadRequestException("Bản thử đã quá hạn 14 ngày, không render bản cuối từ nó được nữa. Tạo bản thử mới.");
+    const sibs = await this.tasks.find({ where: { projectId: d.projectId, clipId: d.clipId, draft: false, status: In([...OPEN, "succeeded"]) } });
+    if (sibs.some((x) => (x.request as { draftOf?: string } | null)?.draftOf === d.id)) {
+      throw new BadRequestException("Bản thử này đã được render bản cuối rồi (hoặc đang render).");
+    }
+    const open = await this.tasks.count({ where: { status: In(OPEN) } });
+    if (open >= e.maxConcurrency) throw new HttpException(`Đang có ${open} clip chạy, tối đa ${e.maxConcurrency} cùng lúc. Chờ một clip xong rồi gửi tiếp.`, 429);
+
+    const ratio = String((d.request as { ratio?: string })?.ratio ?? "9:16");
+    const body = buildFinalBody({ model: d.modelKey, draftTaskId: d.arkTaskId });
+    const row = this.tasks.create({
+      projectId: d.projectId, clipId: d.clipId, versionId: null, versionNo: Math.max(1, Math.round(Number(input.versionNo) || d.versionNo)),
+      arkTaskId: null, modelKey: d.modelKey, model: m.apiId, resolution: FINAL_RES, draft: false, generateAudio: d.generateAudio, durationSec: d.durationSec,
+      status: "local_queued", tokens: tokensOf(d.durationSec, FINAL_RES, ratio), costUsd: costOf(d.modelKey, FINAL_RES, ratio, d.durationSec),
+      request: { ...body, ratio, draftOf: d.id },
+      response: null, createdBy: userId, submittedAt: null, finishedAt: null, videoKey: null, lastFrameKey: null, errorCode: null, errorMessage: null,
+    });
+    await this.tasks.save(row);
+    try {
+      const r = await this.client().createTask(body);
+      row.arkTaskId = r.id;
+      row.status = "queued";
+      row.submittedAt = new Date();
+    } catch (err) {
+      const ae = err as ArkError;
+      row.status = "failed";
+      row.errorCode = ae.code ?? "Error";
+      row.errorMessage = friendlyArkError(ae.message);
+      row.costUsd = 0;
+      row.finishedAt = new Date();
+      this.log.warn(`Render bản cuối ${d.projectId}/${d.clipId} lỗi: ${ae.code} ${ae.message}`);
+    }
+    await this.tasks.save(row);
+    return this.view(row);
+  }
+
+  /**
+   * Tạo ảnh tài sản bằng Seedream (text-to-image) rồi lưu nguyên bản về R2 như ảnh tải lên.
+   * Ảnh mặt người do Seedream 5.0 tạo (cùng tài khoản, trong 30 ngày) được Seedance tin cậy; bản chép sang R2 chưa kiểm chứng
+   * là có được tin cậy không (BytePlus cảnh báo nén hoặc chuyển tiếp có thể làm mất tin cậy), nên lưu byte gốc, không xử lý lại.
+   */
+  async generateImage(input: { project?: string; name?: string; prompt?: string; ratio?: string }) {
+    const e = env().ark;
+    if (!e.apiKey) throw new ServiceUnavailableException("Máy chủ chưa có ARK_API_KEY nên chưa tạo ảnh được.");
+    if (!this.storage.enabled) throw new ServiceUnavailableException("R2 chưa cấu hình nên chưa lưu được ảnh.");
+    const project = input.project ?? "";
+    const name = input.name ?? "";
+    if (!SLUG.test(project)) throw new BadRequestException("Mã dự án không hợp lệ.");
+    if (!NAME.test(name)) throw new BadRequestException("Tên tài sản không hợp lệ.");
+    const prompt = (input.prompt ?? "").trim();
+    if (!prompt) throw new BadRequestException("Tài sản này chưa có prompt ảnh.");
+    if (prompt.length > 4000) throw new BadRequestException("Prompt ảnh dài quá 4.000 ký tự.");
+    const size = IMAGE_SIZE[input.ratio ?? "16:9"] ?? IMAGE_SIZE["16:9"];
+    const body = { model: e.imageModel, prompt, size, response_format: "url", watermark: false };
+    let url: string | undefined;
+    try {
+      const r = await this.client().createImage(body);
+      url = r.data?.[0]?.url;
+    } catch (err) {
+      const ae = err as ArkError;
+      this.log.warn(`Tạo ảnh ${project}/${name} lỗi: ${ae.code} ${ae.message}`);
+      throw new BadRequestException(friendlyArkError(ae.message));
+    }
+    if (!url) throw new BadRequestException("BytePlus không trả ảnh nào (có thể bị chặn kiểm duyệt). Không bị tính phí.");
+    const rr = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+    if (!rr.ok) throw new BadRequestException(`Không tải được ảnh vừa tạo (HTTP ${rr.status}).`);
+    const buf = Buffer.from(await rr.arrayBuffer());
+    const png = buf.length > 8 && buf.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+    const key = `assets/${project}/${name}/${Date.now()}.${png ? "png" : "jpg"}`;
+    await this.storage.put(key, buf, png ? "image/png" : "image/jpeg", buf.length);
+    return { key, url: await this.storage.urlFor(key), size, model: e.imageModel, costUsd: IMAGE_PRICE_USD };
+  }
+
+  /**
+   * Lưu khung cuối do BytePlus trả về của một clip thành ảnh tài sản (nguyên byte gốc, không chụp lại từ video).
+   * BytePlus chỉ tin "khung cuối của video Seedance tạo ra" khi đó đúng là ảnh gốc; ảnh chụp lại từ video đã nén thì bị coi là ảnh mặt người thật.
+   */
+  async lastFrameAsset(id: string, input: { project?: string; name?: string }) {
+    const t = await this.tasks.findOne({ where: { id } });
+    if (!t) throw new NotFoundException("Không thấy tác vụ này.");
+    if (t.status !== "succeeded" || !t.lastFrameKey) throw new BadRequestException("Clip này chưa có khung cuối do BytePlus trả về.");
+    const project = input.project ?? "";
+    const name = input.name ?? "";
+    if (!SLUG.test(project) || project !== t.projectId) throw new BadRequestException("Mã dự án không hợp lệ.");
+    if (!NAME.test(name)) throw new BadRequestException("Tên tài sản không hợp lệ.");
+    const r = await fetch(await this.storage.urlFor(t.lastFrameKey, 600), { signal: AbortSignal.timeout(60_000) });
+    if (!r.ok) throw new BadRequestException(`Không đọc được khung cuối trên R2 (HTTP ${r.status}).`);
+    const buf = Buffer.from(await r.arrayBuffer());
+    const key = `assets/${project}/${name}/${Date.now()}.png`;
+    await this.storage.put(key, buf, "image/png", buf.length);
+    return { key, url: await this.storage.urlFor(key), size: buf.length };
+  }
+
   async get(id: string) {
     const row = await this.tasks.findOne({ where: { id } });
     if (!row) throw new NotFoundException("Không thấy tác vụ này.");
@@ -212,6 +322,9 @@ export class ArkService {
       videoUrl: await url(t.videoKey), lastFrameUrl: await url(t.lastFrameKey),
       errorCode: t.errorCode, errorMessage: t.errorMessage,
       createdAt: t.createdAt, finishedAt: t.finishedAt,
+      /** Bản thử: hạn dùng để render bản cuối. Bản cuối: id bản thử gốc. */
+      expiresAt: t.draft ? new Date((t.submittedAt ?? t.createdAt).getTime() + DRAFT_TTL_MS) : null,
+      draftOf: (t.request as { draftOf?: string } | null)?.draftOf ?? null,
     };
   }
 }

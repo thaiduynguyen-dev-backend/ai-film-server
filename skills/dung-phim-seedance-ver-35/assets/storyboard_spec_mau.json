@@ -1,0 +1,13 @@
+{
+  "people": [
+    {"name": "Elena", "cue": "has long straight hair and a long coat"},
+    {"name": "Julian", "cue": "has short hair and a tuxedo with a bow tie"},
+    {"name": "Chloe", "cue": "has curly hair and a long gown"}
+  ],
+  "anchor": "long desk",
+  "panels": [
+    {"text": "medium shot, camera at eye level in front of the desk. Julian stands behind the desk, facing the camera, his lower body hidden by the desk, a knife low in his right hand. Only Julian and the desk."},
+    {"text": "close-up of Elena only, three-quarter view, head and shoulders, long hair, chin raised, no desk."},
+    {"text": "wide shot, camera slightly high, in front of the desk, looking at its long side. The desk runs across the panel. Julian stands behind the desk, centre-left, facing the camera, the knife low in his right hand. Elena stands directly in front of the desk, one step from its edge, seen from behind, centred, facing Julian. Chloe stands behind the desk at its right end, close to Julian's right, facing the camera, both arms hugging a small rectangular clutch against her chest."}
+  ]
+}

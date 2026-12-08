@@ -1,0 +1,29 @@
+{
+ "_ghi_chu": "Ver 21: kiem_nhip.py chỉ còn một kiểm vật lý (N03); mọi ngưỡng nhịp (mật độ thoại, câu đầu, máy quick, trần cú cắt) đã bỏ vì nhịp do kịch bản và bảng chia clip của Dreamina quyết. Chỉ ERROR hoặc ĐẠT. Ver 23: thêm khối nhan_qua và tham_chieu_toi_da; mọi ngưỡng đều là giả thuyết, chỉnh ở đây thay vì sửa code.",
+ "shot_thoai_toi_thieu_tu_moi_giay": 4.0,
+ "_shot_thoai": "Shot có thoại phải dài ít nhất số từ ÷ hệ số này (4 từ/giây là giới hạn nói được).",
+ "nhan_qua": {
+  "_ghi_chu": "[GIẢ THUYẾT] chưa hiệu chuẩn bằng video thật ngoài T1C01 và T1C02.",
+  "toc_do_di_bo_m_s": 1.8,
+  "toc_do_chay_m_s": 4.5,
+  "dung_yen_m": 0.5,
+  "tam_voi_cam_hong_m": 1.3,
+  "tam_voi_dua_m": 2.5,
+  "phan_ung_toi_da_s": 2.0,
+  "tieng_dong_lech_s": 1.0,
+  "tu_khoa_lech_s": 1.0
+ },
+ "tham_chieu_toi_da": 50,
+ "giong": {
+  "_ghi_chu": "[GIẢ THUYẾT] đo từ clip T1C01 và T1C02 của ValoisHeir (Dreamnia): câu ngắn 3,3 đến 4,5 từ/giây bám mốc kế hoạch (lệch dưới 0,3 s); câu cảm xúc 7 từ có cú hét và ngắt chạy 2,45 s và bắt đầu sớm 0,5 s so với mốc, lọt 0,2 s sang đuôi.",
+  "tu_moi_giay": 2.8,
+  "ngat_them_s": 0.2,
+  "dem_truoc_duoi_s": 0.8,
+  "dung_noi_truoc_duoi_s": 0.5,
+  "do_ngu_dung_ti_le": 0.08,
+  "do_ngu_cua_so_s": 0.1,
+  "do_ngu_toi_thieu_s": 0.15,
+  "lag_inicio_s": 0.5,
+  "nota_lag": "ver 25: câu thực tế bắt đầu trễ 0,2 đến 0,9 s so với mốc ghi (đo clip 2 ValoisHeir); N04 cộng lag_inicio_s vào giờ kết thúc dự kiến"
+ }
+}

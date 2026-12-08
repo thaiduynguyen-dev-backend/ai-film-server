@@ -23,7 +23,7 @@ export class PromptVersion {
   @Column({ type: "int" })
   v: number;
 
-  /** 12 khối prompt, tiếng Anh, theo khung skill v9 */
+  /** Các khối prompt, tiếng Anh, theo mẫu vàng skill ver 35 (Generation Goal, Reference Asset Roles, ...) */
   @Column({ type: "simple-json" })
   blocks: PromptBlocks;
 

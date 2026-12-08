@@ -1,0 +1,30 @@
+Live-action film look, 6 hard cuts, real-time speed. Elena confronts Chloe in the signing room by holding out a red asset freeze order, and Julian slams down his pen and steps between them. Fully enclosed signing room with a plaster ceiling and chandelier, no sky. Warm champagne chandelier light from above, cool blue window rim light, teal and amber tones, natural skin, no plastic gloss.
+
+REFERENCES
+@Elena: her face, hairstyle and clothing exactly as in the image; ignore the background.
+@Julian: his face, hairstyle and clothing exactly as in the image; ignore the background.
+@Chloe: her face, hairstyle and clothing exactly as in the image; ignore the background.
+@Butmay: the gold fountain pen exactly as in the image.
+@Lenhphongtoa: the red asset freeze order sheet exactly as in the image.
+@PhongkySau, @PhongkyTrai, @PhongkyMaster: the room as seen from three sides; each shot uses the view named in it.
+@KhungCuoiT1C02: reference for the positions and state of the characters: Elena stands about two metres from the signing table facing north, black-gloved hand hanging; Julian stands at the south side of the table, gold pen in his RIGHT hand; Chloe stands half a step behind him on his left, hands clasped in front of her belly.
+@ElenaVoice, @JulianVoice: the voices of Elena and Julian.
+
+SHOTS (hard cut on the action, no pause across any cut)
+Shot 1, 2 s: medium close-up of Elena, chest up, from the front, background: the location image PhongkySau, her eyes on Chloe below the lower edge. At 0.7 s her LEFT hand slides inside the front of her navy coat and draws out a folded red sheet, snapping it open. At 1.3 s her LEFT arm extends straight out toward the lower edge of the frame, the sheet held out flat. Quick handheld push-in, about 0.2 m.
+Shot 2, 1 s: close-up of the red sheet in Elena's LEFT hand, background: the location image PhongkySau. It trembles slightly; its bold white printed capitals read exactly: ASSET FREEZE ORDER: VALOIS TRUST.
+Shot 3, 3 s: close-up of Elena, three-quarter view, background: the location image PhongkySau. At 3.1 s Elena says in a low, cutting voice, her eyes on Chloe below the lower edge: {Your family name is stolen, Chloe.} At 5.4 s she holds still, lips closed.
+Shot 4, 1 s: wide shot in the view of the location image PhongkyTrai. At 6.1 s Julian slams the gold pen down on the table top, then at 6.5 s steps forward half a pace to stand between Elena and Chloe, chest square to Elena. Elena holds the red order out; Chloe stands half a step behind Julian. Quick handheld push-in, about 0.3 m.
+Shot 5, 3 s: close-up of Julian, three-quarter view, background: the location image PhongkyMaster. At 7.1 s Julian growls, glaring at Elena below the lower edge: {Speak carefully. That is the Valois heiress.} At 9.5 s his jaw clamps, lips closed.
+Shot 6, 4 s: close-up of Elena, three-quarter view, background: the location image PhongkySau. At 10.1 s Elena answers with a cold smile, eyes on Julian: {She's an imposter with a forged pedigree.} At 13.5 s her smile fades.
+Shot 7, 1 s, final frame, static wide shot: the camera stands on the east side of the room looking west, in the view of the location image PhongkyTrai. Elena, Julian and Chloe all stand on the SAME near (south) side of the signing table, nobody behind it or between it and the north wall. From left to right in the frame: Elena, facing Julian and holding the red order out in her LEFT hand; Julian, a short distance in front of Elena and away from the table, chest square to her, arms at his sides; Chloe, close behind Julian. The three hold still, no story event, no speech.
+
+ON-SCREEN TEXT
+Render each text below exactly as written, letter by letter, in clean legible print, on the named object; no other text appears anywhere in the video.
+TXT-01 | the red asset freeze order sheet | "ASSET FREEZE ORDER: VALOIS TRUST"
+
+AUDIO
+(No music) Faint room tone under each line. Effects: <paper snapping open at 0.7 s>, <a pen slamming on marble at 6.1 s>, <one firm footstep at 6.6 s>. Speak only the words in braces, each in its own shot, in English, in the speaker's voice. All speech is finished before 13.2 s; from 13.2 s to the end, no voice, no breath, only room tone.
+
+CONTINUITY
+Exactly three people, nobody duplicated, nobody touches anybody (Julian touches only the pen and the table), the room does not change. The red sheet reads only the line above. No other text, subtitles, logos or music.

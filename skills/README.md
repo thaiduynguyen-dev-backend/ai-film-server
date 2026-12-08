@@ -1,4 +1,6 @@
-# Hai skill làm phim Seedance (bản v9), đọc từ đây
+# Skill làm phim Seedance, đọc từ đây
+
+> **Cập nhật:** skill dựng phim đang dùng là **ver 35** (`dung-phim-seedance-ver-35`), tool nhập file xlsx do skill này xuất. Skill dựng phim ver 9 và ver 20 đã gỡ khỏi thư mục này; file `.skill` gốc vẫn còn ở thư mục gốc dự án nếu cần khôi phục (cài lại bằng nút "Thêm skill"). `kich-ban-seedance-ver-9` (skill viết kịch bản) vẫn giữ nguyên. Phần mô tả bên dưới viết cho bản v9 cũ, chỉ còn đúng về nguyên tắc chung.
 
 Hai thư mục này là nội dung đã giải nén từ `kich-ban-seedance-ver-9.skill` và `dung-phim-seedance-ver-9.skill`. Toàn bộ là file `.md`, `.json`, `.py` thường, mở bằng editor là đọc được. Hai file `.skill` gốc vẫn còn ở thư mục ngoài.
 

@@ -1,0 +1,26 @@
+【Generation Goal】
+Generate a continuous live-action scene in Martha's study at night: Chloe storms in, slams her clutch on the desk and demands the adoption papers be burned; her adoptive mother Martha coldly slides the folder forward.
+
+【Reference Asset Roles】
+Chloe maps to @ChloeScarlet; use only her face, wine-red curls, scarlet silk dress, ivory fur coat.
+Martha maps to @Martha; use only her face, grey low bun, grey knit turtleneck, black cardigan.
+The beaded clutch maps to @Vihop; use only its structure, material, colour.
+The adoption folder maps to @HosoMartha; use only its structure, material, colour.
+@StoryboardT4C01 is a line-art storyboard of four panels, one per shot; use it only for each shot's camera angle, framing, who stands where, which way people face and what is behind them; do not copy its lines, borders or numbers; actions and expressions come only from the shot text.
+The study maps to @BietthuGocA (corner view toward the fireplace wall and bookshelf wall) and @BietthuGocB (opposite corner view toward the door wall and window wall); use only space, materials, lighting.
+@ChloeVoice is Chloe's voice. @MarthaVoice is Martha's voice.
+
+【Subjects and Relationships】
+Two people: Chloe and Martha. A heavy walnut desk with a green leather blotter stands mid-room; its drawer side faces the fireplace wall, its plain side the door wall. Martha sits in a tufted leather armchair behind the desk facing the door wall, hands on the blotter, the adoption folder in front of her. Chloe enters through the double door and stops at the plain side of the desk.
+
+【Event Script】
+Shot 1, 3.5 s: knee-up wide shot, panel 1, in the room of BietthuGocA, the bookshelf wall behind them. Side follow shot from the window-wall side, 3.5 m from the desk, 1.4 m high, looking across the room, tracking left as Chloe walks, ending on Chloe at the desk edge with Martha seated opposite. Chloe enters at the right edge and strides to the desk. At 1.0 s Chloe, eyes on Martha, chest heaving, jaw tight, says in English in a sharp, furious voice: {Burn those adoption papers right now, mother!} At 2.4 s her LEFT hand sets the closed beaded clutch on the blotter <thud>. At 3.2 s her lips close.
+Shot 2, 4 s: medium close-up of Martha, panel 2, tufted armchair back and fireplace with gilt portrait behind her in the room of BietthuGocA. Static camera at the door side, 1.6 m in front of the desk, 1.4 m high, looking toward the fireplace wall. Martha sits hunched, both hands on the folder, the RIGHT one trembling slightly. At 4.2 s Martha, eyes steady on Chloe, head tilted slightly, lips barely moving, says in English in a low, raspy voice: {Julian Vance asked about you this morning.} At 7.0 s her lips close.
+Shot 3, 4.5 s: medium close-up of Chloe, panel 3, the double door behind her in the room of BietthuGocB. Static camera behind Martha's shoulder, 1.0 m away, 1.4 m high, looking toward the door wall. Chloe leans forward over the desk, knuckles planted on the edge, teeth clenched. At 8.0 s Chloe, staring down Martha, nostrils flared, says in English in a breathy, venomous voice: {He knows nothing. And you will keep it that way.} At 11.4 s her lips close.
+Shot 4, 3 s: close-up of Martha in profile, panel 4, bookshelf wall softly blurred behind her in the room of BietthuGocA. Static camera at the window-wall side, 1.0 m away, 1.3 m high, looking toward the bookshelf wall; Martha faces the right of the frame. At 12.2 s Martha's RIGHT hand pushes the folder ten centimetres to the right across the blotter toward Chloe. At 12.4 s Martha, eyes on Chloe off-frame, thin lips curled, shoulders still, says in English in a chilling, unhurried voice: {Secrets have a price, darling.} At 14.1 s her lips close.
+
+【Sound】
+(No music) Rain on the windows, deep room tone. Speak only the words in braces, each in its own shot. All speech is finished before 14.5 s. No subtitles.
+
+【Maintain Consistency】
+Keep identities, clothing, props, room stable. No text, no logos.

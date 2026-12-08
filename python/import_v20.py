@@ -127,30 +127,18 @@ def read_prompts(wb, tap, KP):
     return out
 
 
-def split_blocks(text, KP):
-    """Tách prompt thành các khối tool hiển thị. ver 20 thêm ON-SCREEN TEXT và LAYOUT LOCK."""
-    lines = text.replace("\r\n", "\n").split("\n")
-    sec, _ = KP.split_sections(lines)
-    first = None
-    for i, ln in enumerate(lines):
-        s = ln.strip()
-        if any(s == h or s.startswith(h + " (") for h in KP.HEADERS):
-            first = i
-            break
-    blocks = {"Materials": "\n".join(lines[: first if first is not None else len(lines)]).strip()}
-    for h in KP.HEADERS:
-        if h in ("NEGATIVES",):
-            continue
-        if h in sec:
-            blocks[h] = "\n".join(sec[h]).strip()
-    final_line = next((ln for ln in lines if ln.strip().startswith("FINAL CHECK:")), "")
-    parts = [x for x in ("\n".join(sec.get("NEGATIVES", [])).strip(), final_line.strip()) if x]
-    if parts:
-        blocks["NEGATIVES + FINAL CHECK"] = "\n".join(parts)
-    idx = next((i for i, ln in enumerate(lines) if ln.strip().startswith("Lighting:")), None)
-    if idx is not None:
-        blocks["Lighting"] = "\n".join(lines[idx:]).strip()
-    return blocks
+def split_blocks(text, KP=None):
+    """Tách prompt ver 35 (mẫu vàng) thành các khối theo tiêu đề 【...】: Generation Goal, Reference Asset Roles,
+    Subjects and Relationships, Event Script, Sound, Maintain Consistency."""
+    blocks, cur = {}, None
+    for ln in text.replace("\r\n", "\n").split("\n"):
+        m = re.fullmatch(r"\s*【(.+?)】\s*", ln)
+        if m:
+            cur = m.group(1).strip()
+            blocks[cur] = []
+        elif cur is not None:
+            blocks[cur].append(ln)
+    return {k: "\n".join(v).strip() for k, v in blocks.items()}
 
 
 def read_plans(wb):
@@ -202,28 +190,37 @@ def read_questions(wb):
 ISSUE = re.compile(r"^\s*\[ERROR\]\s+(\S+)\s+(.*?):\s+(.*)$|^\s*\[ERROR\]\s+(\S+)\s+(.*)$")
 
 
-def run_check(skill_dir, xlsx, tab):
-    """Chạy kiem_prompt.py của skill trên một tab, trả danh sách lỗi (chỉ ERROR)."""
-    script = os.path.join(skill_dir, "scripts", "kiem_prompt.py")
+def run_check(skill_dir, prompts):
+    """Chạy kiem_mau_vang.py của skill (bộ kiểm prompt ver 35, M01 đến M19) trên từng prompt, trả danh sách lỗi."""
+    script = os.path.join(skill_dir, "scripts", "kiem_mau_vang.py")
+    if not os.path.exists(script):
+        return []
     env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
-    r = subprocess.run([sys.executable, script, "--xlsx", xlsx, "--tab", tab], capture_output=True, text=True, encoding="utf-8", env=env, timeout=50)
-    items, clip = [], ""
-    for ln in (r.stdout or "").splitlines():
-        m = re.match(r"==\s+.*?/\s+clip\s+(\S+)", ln)
-        if m:
-            clip = m.group(1)
+    items = []
+    import tempfile
+    for p in prompts:
+        if not p.get("prompt"):
             continue
-        m = re.match(r"\s*\[ERROR\]\s+(\S+)\s+(.*)$", ln)
-        if m:
-            code, rest = m.group(1), m.group(2)
-            where, _, msg = rest.partition(": ")
-            if not msg:
-                where, msg = clip, rest
-            else:
-                where = f"{clip} {where}".strip()
-            items.append({"level": "E", "code": code, "where": where, "msg": msg})
-    if not items and r.returncode not in (0, 1):
-        items.append({"level": "E", "code": "E00", "where": "kiểm", "msg": f"Không chạy được bộ kiểm: {(r.stderr or '').strip().splitlines()[-1:] or r.returncode}"})
+        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:
+            f.write(p["prompt"])
+            path = f.name
+        try:
+            args = [sys.executable, script, path]
+            if p.get("seconds"):
+                args += ["--total", str(p["seconds"])]
+            r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", env=env, timeout=20)
+        except Exception as e:  # noqa: BLE001
+            items.append({"level": "E", "code": "E00", "where": p["clip"], "msg": f"Không chạy được bộ kiểm: {e}"})
+            continue
+        finally:
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+        for ln in (r.stdout or "").splitlines():
+            m = re.match(r"\s*\[ERROR\]\s+(\S+)\s+(.*)$", ln)
+            if m:
+                items.append({"level": "E", "code": m.group(1), "where": p["clip"], "msg": m.group(2)})
     return items
 
 
@@ -232,20 +229,20 @@ def run(a):
     sd = os.path.join(skills, "scripts")
     sys.path.insert(0, sd)
     if not a.xlsx:
-        fail("Skill ver 20 nhập từ file xlsx do skill xuất. Dán văn bản hoặc .md KB-TAP chỉ dùng cho skill ver 9.")
+        fail("Nhập kịch bản từ file xlsx do skill dựng phim (ver 35) xuất. Tool không còn nhận văn bản hoặc .md KB-TAP của skill cũ.")
+    KP = None
     try:
-        import kiem_prompt as KP
         from openpyxl import load_workbook
     except Exception as e:  # noqa: BLE001
-        fail(f"Không nạp được script của skill: {e}")
+        fail(f"Không nạp được openpyxl: {e}")
 
     wb = load_workbook(a.xlsx, data_only=True)
     if "Kịch bản tách" not in wb.sheetnames and any(re.fullmatch(r"Kịch bản T\d+", n) for n in wb.sheetnames):
-        fail("File này do skill ver 9 tạo (có tab 'Kịch bản T{N}', không có 'Kịch bản tách'). Chọn skill ver 9 ở ô 'Skill dựng phim', hoặc nhập file do skill ver 20 xuất.")
+        fail("File này do skill đời cũ (ver 9) tạo (có tab 'Kịch bản T{N}'), tool không còn hỗ trợ. Nhập file do skill dựng phim ver 35 xuất.")
     parsed = read_parsed(wb)
     taps = episodes_of(wb, parsed)
     if not taps:
-        fail("File xlsx không có tab 'Prompt video T{N}' hoặc 'Kịch bản tách'. Chạy skill dựng phim ver 20 để ra file này.")
+        fail("File xlsx không có tab 'Prompt video T{N}' hoặc 'Kịch bản tách'. Chạy skill dựng phim ver 35 để ra file này.")
     tap = a.tap if a.tap in taps else taps[-1]
 
     beats, heads = build_beats(parsed, tap)
@@ -268,7 +265,7 @@ def run(a):
         if int(r["Tập"]) == tap and n and n not in chars:
             chars.append(n)
 
-    items = run_check(os.path.abspath(a.skills), a.xlsx, f"Prompt video T{tap}") if prompts else []
+    items = run_check(os.path.abspath(a.skills), prompts) if prompts else []
     ver = (re.search(r"ver-(\d+)", skills.replace("\\", "/")) or [None, ""])[1]
     title = next((h for h in heads.values() if h), f"Tập {tap}")
 
