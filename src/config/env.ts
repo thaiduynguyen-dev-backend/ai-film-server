@@ -84,6 +84,21 @@ export function env() {
       mentionStyle: (str("ARK_MENTION_STYLE", "bracket") === "keep" ? "keep" : "bracket") as "bracket" | "keep",
     },
 
+    /** Agent viết kịch bản: Claude viết, GPT review chéo. Thiếu key thì chạy mô phỏng (không gọi API, không tốn tiền). Giá nhập tay (USD mỗi triệu token), bỏ trống thì không tính tiền. */
+    agent: {
+      anthropicKey: str("ANTHROPIC_API_KEY"),
+      openaiKey: str("OPENAI_API_KEY"),
+      writerModel: str("AGENT_WRITER_MODEL", "claude-opus-5-5"),
+      reviewerModel: str("AGENT_REVIEWER_MODEL"),
+      writerPriceIn: num("AGENT_WRITER_PRICE_IN", 0),
+      writerPriceOut: num("AGENT_WRITER_PRICE_OUT", 0),
+      reviewerPriceIn: num("AGENT_REVIEWER_PRICE_IN", 0),
+      reviewerPriceOut: num("AGENT_REVIEWER_PRICE_OUT", 0),
+      /** Dừng khi tổng chi một lần chạy vượt mức này (USD). Chỉ có tác dụng khi đã nhập giá. */
+      maxUsd: num("AGENT_MAX_USD", 3),
+      maxRounds: num("AGENT_MAX_ROUNDS", 2),
+    },
+
     tools: {
       pythonBin: str("PYTHON_BIN", process.platform === "win32" ? "python" : "python3"),
       ffmpegBin: str("FFMPEG_BIN", "ffmpeg"),

@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
+import { AgentModule } from "./agent/agent.module";
 import { ArkModule } from "./ark/ark.module";
 import { AssetsModule } from "./assets/assets.module";
 import { AuthModule } from "./auth/auth.module";
@@ -11,6 +12,6 @@ import { StorageModule } from "./storage/storage.module";
 import { UsersModule } from "./users/users.module";
 
 @Module({
-  imports: [TypeOrmModule.forRoot(dbOptions()), StorageModule, UsersModule, AuthModule, HealthModule, ImportsModule, AssetsModule, ArkModule, DocsModule],
+  imports: [TypeOrmModule.forRoot(dbOptions()), StorageModule, UsersModule, AuthModule, HealthModule, ImportsModule, AssetsModule, ArkModule, DocsModule, AgentModule],
 })
 export class AppModule {}
