@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post } from "@nestjs/common";
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post } from "@nestjs/common";
 import { IsBoolean, IsEmail, IsIn, IsOptional, IsString, MaxLength } from "class-validator";
 import { Roles } from "../auth/auth.decorators";
 import { ROLES, type Role } from "../domain/types";
@@ -15,6 +15,18 @@ class CreateUserDto {
 
   @IsIn(ROLES)
   role: Role;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  password?: string;
+}
+
+class ResetPasswordDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  password?: string;
 }
 
 class UpdateUserDto {
@@ -39,17 +51,23 @@ export class UsersController {
   constructor(private readonly users: UsersService) {}
 
   @Get()
-  list() {
-    return this.users.list();
+  async list() {
+    return (await this.users.list()).map((u) => this.users.view(u));
   }
 
   @Post()
-  create(@Body() dto: CreateUserDto) {
-    return this.users.create(dto);
+  async create(@Body() dto: CreateUserDto) {
+    return this.users.view(await this.users.create(dto));
   }
 
   @Patch(":id")
-  update(@Param("id") id: string, @Body() dto: UpdateUserDto) {
-    return this.users.update(id, dto);
+  async update(@Param("id", ParseUUIDPipe) id: string, @Body() dto: UpdateUserDto) {
+    return this.users.view(await this.users.update(id, dto));
+  }
+
+  /** Đặt lại mật khẩu cho người khác. Người đó bị đăng xuất khỏi mọi thiết bị. Bỏ trống password thì server sinh mật khẩu ngẫu nhiên. */
+  @Post(":id/reset-password")
+  resetPassword(@Param("id", ParseUUIDPipe) id: string, @Body() dto: ResetPasswordDto) {
+    return this.users.resetPassword(id, dto.password);
   }
 }

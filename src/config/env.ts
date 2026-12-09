@@ -44,9 +44,14 @@ export function env() {
       bypassEmail: str("BYPASS_EMAIL", "dev@local").toLowerCase(),
       bypassName: str("BYPASS_NAME", "Dev (tự cho qua)"),
       adminEmails: list("ADMIN_EMAILS"),
-      allowedDomain: str("ALLOWED_EMAIL_DOMAIN").toLowerCase(),
+      /** Các tên miền email được phép (ALLOWED_EMAIL_DOMAINS, cách nhau dấu phẩy). Mặc định aficaglobal.com. */
+      allowedDomains: (list("ALLOWED_EMAIL_DOMAINS").length ? list("ALLOWED_EMAIL_DOMAINS") : list("ALLOWED_EMAIL_DOMAIN").length ? list("ALLOWED_EMAIL_DOMAIN") : ["aficaglobal.com"]).map((d) => d.replace(/^@/, "")),
+      /** Khóa ký cookie phiên. Bắt buộc ở chế độ firebase, đặt chuỗi ngẫu nhiên dài (SESSION_SECRET). */
+      sessionSecret: str("SESSION_SECRET"),
       cookieName: str("SESSION_COOKIE_NAME", "afs_session"),
       sessionDays: num("SESSION_DAYS", 5),
+      /** Cờ Secure của cookie. Mặc định bật khi NODE_ENV=production; đặt COOKIE_SECURE=false nếu site chạy HTTP thường. */
+      cookieSecure: bool("COOKIE_SECURE", production),
       firebase: {
         projectId: str("FIREBASE_PROJECT_ID"),
         clientEmail: str("FIREBASE_CLIENT_EMAIL"),

@@ -27,6 +27,14 @@ export class User {
   @Column({ type: "varchar", length: 128, nullable: true })
   firebaseUid: string | null;
 
+  /** Hash scrypt của mật khẩu. Null = chưa đặt mật khẩu (chỉ đăng nhập Google được). Không bao giờ trả ra API. */
+  @Column({ type: "varchar", length: 255, nullable: true })
+  passwordHash: string | null;
+
+  /** Tăng lên mỗi khi đổi hoặc reset mật khẩu: mọi cookie phiên mang số cũ bị từ chối. */
+  @Column({ type: "int", default: 0 })
+  sessionVersion: number;
+
   @Column({ type: TS, nullable: true })
   lastLoginAt: Date | null;
 

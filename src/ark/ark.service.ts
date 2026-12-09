@@ -24,8 +24,15 @@ export function friendlyArkError(msg: string): string {
 const IMAGE_SIZE: Record<string, string> = {
   "16:9": "2560x1440", "9:16": "1440x2560", "1:1": "2048x2048", "4:3": "2304x1728", "3:4": "1728x2304", "21:9": "3136x1344",
 };
-/** Giá mỗi ảnh Seedream 5.0 lite (USD, theo bảng giá BytePlus). Ảnh lỗi hoặc bị chặn không tính. */
-const IMAGE_PRICE_USD = 0.035;
+/**
+ * Các model Seedream chọn được, kèm giá mỗi ảnh (USD, bảng giá BytePlus; ảnh lỗi hoặc bị chặn không tính).
+ * Mã model 5.0 lite lấy từ ARK_IMAGE_MODEL; mã 4.x ghi đè được bằng ARK_IMAGE_MODEL_4_5 / ARK_IMAGE_MODEL_4_0 nếu tài khoản dùng bản khác.
+ */
+export const IMAGE_MODELS: Record<string, { id: () => string; price: number }> = {
+  "5.0-lite": { id: () => env().ark.imageModel, price: 0.035 },
+  "4.5": { id: () => process.env.ARK_IMAGE_MODEL_4_5 || "seedream-4-5-251128", price: 0.04 },
+  "4.0": { id: () => process.env.ARK_IMAGE_MODEL_4_0 || "seedream-4-0-250828", price: 0.03 },
+};
 const OPEN: TaskStatus[] = ["local_queued", "queued", "running"];
 const RATIOS = ["adaptive", "9:16", "16:9", "1:1", "4:3", "3:4", "21:9"];
 
@@ -189,7 +196,7 @@ export class ArkService {
    * Ảnh mặt người do Seedream 5.0 tạo (cùng tài khoản, trong 30 ngày) được Seedance tin cậy; bản chép sang R2 chưa kiểm chứng
    * là có được tin cậy không (BytePlus cảnh báo nén hoặc chuyển tiếp có thể làm mất tin cậy), nên lưu byte gốc, không xử lý lại.
    */
-  async generateImage(input: { project?: string; name?: string; prompt?: string; ratio?: string }) {
+  async generateImage(input: { project?: string; name?: string; prompt?: string; ratio?: string; model?: string }) {
     const e = env().ark;
     if (!e.apiKey) throw new ServiceUnavailableException("Máy chủ chưa có ARK_API_KEY nên chưa tạo ảnh được.");
     if (!this.storage.enabled) throw new ServiceUnavailableException("R2 chưa cấu hình nên chưa lưu được ảnh.");
@@ -201,7 +208,10 @@ export class ArkService {
     if (!prompt) throw new BadRequestException("Tài sản này chưa có prompt ảnh.");
     if (prompt.length > 4000) throw new BadRequestException("Prompt ảnh dài quá 4.000 ký tự.");
     const size = IMAGE_SIZE[input.ratio ?? "16:9"] ?? IMAGE_SIZE["16:9"];
-    const body = { model: e.imageModel, prompt, size, response_format: "url", watermark: false };
+    const pick = IMAGE_MODELS[input.model ?? "5.0-lite"];
+    if (!pick) throw new BadRequestException("Model ảnh không hợp lệ.");
+    const modelId = pick.id();
+    const body = { model: modelId, prompt, size, response_format: "url", watermark: false };
     let url: string | undefined;
     try {
       const r = await this.client().createImage(body);
@@ -218,7 +228,7 @@ export class ArkService {
     const png = buf.length > 8 && buf.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
     const key = `assets/${project}/${name}/${Date.now()}.${png ? "png" : "jpg"}`;
     await this.storage.put(key, buf, png ? "image/png" : "image/jpeg", buf.length);
-    return { key, url: await this.storage.urlFor(key), size, model: e.imageModel, costUsd: IMAGE_PRICE_USD };
+    return { key, url: await this.storage.urlFor(key), size, model: modelId, costUsd: pick.price };
   }
 
   /**

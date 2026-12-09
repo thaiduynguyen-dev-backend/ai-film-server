@@ -11,7 +11,7 @@ import { ArkTask } from "../entities";
 import { StorageService } from "../storage/storage.service";
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
-const EP = /^[A-Za-z0-9_-]{1,32}$/;
+const EP = /^[a-z0-9_-]{1,32}$/;
 const SIZES: Record<string, [number, number]> = {
   "9:16": [720, 1280], "16:9": [1280, 720], "1:1": [1024, 1024], "4:3": [1024, 768], "3:4": [768, 1024], "21:9": [1280, 548],
 };
@@ -79,7 +79,7 @@ export class ExportService {
     if (!EP.test(input.episode ?? "")) throw new BadRequestException("Mã tập không hợp lệ.");
     const list = input.clips ?? [];
     if (list.length < 1 || list.length > 40) throw new BadRequestException("Cần từ 1 đến 40 clip để ghép.");
-    const name = (input.name ?? `${input.project}_${input.episode}`).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 80) || "tap";
+    const name = (input.name ?? `${input.project}_${input.episode}`).toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").replace(/[^a-z0-9_-]+/g, "_").slice(0, 80) || "tap";
     const [w, h] = SIZES[input.ratio ?? "9:16"] ?? SIZES["9:16"];
 
     const rows: Row[] = [];

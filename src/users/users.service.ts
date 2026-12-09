@@ -1,9 +1,11 @@
-import { ConflictException, Injectable, Logger, NotFoundException, OnModuleInit } from "@nestjs/common";
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, OnModuleInit } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { env } from "../config/env";
 import type { Role } from "../domain/types";
 import { User } from "../entities";
+import { isAllowedEmail, normalizeEmail } from "../auth/email";
+import { generatePassword, hashPassword, passwordProblem } from "../auth/password";
 
 @Injectable()
 export class UsersService implements OnModuleInit {
@@ -25,6 +27,33 @@ export class UsersService implements OnModuleInit {
         this.log.log(`Đã nâng ${email} lên admin`);
       }
     }
+  }
+
+  findById(id: string) {
+    return this.repo.findOne({ where: { id } });
+  }
+
+  /** Dạng trả ra API: không bao giờ kèm hash mật khẩu. */
+  view(u: User) {
+    return { id: u.id, email: u.email, name: u.name, photoUrl: u.photoUrl, role: u.role, active: u.active, hasPassword: !!u.passwordHash, lastLoginAt: u.lastLoginAt, createdAt: u.createdAt };
+  }
+
+  /** Đặt mật khẩu mới (kiểm luật mật khẩu) và tăng sessionVersion: mọi phiên cũ của người này bị đăng xuất. */
+  async setPassword(user: User, plain: string): Promise<User> {
+    const problem = passwordProblem(plain);
+    if (problem) throw new BadRequestException(problem);
+    user.passwordHash = await hashPassword(plain);
+    user.sessionVersion = (user.sessionVersion ?? 0) + 1;
+    return this.repo.save(user);
+  }
+
+  /** Admin reset mật khẩu cho người khác. Không nhập mật khẩu thì sinh ngẫu nhiên và trả về đúng một lần. */
+  async resetPassword(id: string, password?: string) {
+    const u = await this.findById(id);
+    if (!u) throw new NotFoundException("Không thấy người dùng.");
+    const plain = password || generatePassword();
+    await this.setPassword(u, plain);
+    return { user: this.view(u), ...(password ? {} : { generatedPassword: plain }) };
   }
 
   findByEmail(email: string) {
@@ -57,10 +86,15 @@ export class UsersService implements OnModuleInit {
     return this.repo.find({ order: { createdAt: "ASC" } });
   }
 
-  async create(input: { email: string; name?: string; role: Role }) {
-    const email = input.email.toLowerCase();
+  async create(input: { email: string; name?: string; role: Role; password?: string }) {
+    const email = normalizeEmail(input.email);
+    if (!email) throw new BadRequestException("Email không hợp lệ.");
+    if (!isAllowedEmail(email)) throw new BadRequestException(`Chỉ thêm được email thuộc: ${env().auth.allowedDomains.map((d) => "@" + d).join(", ")}.`);
     if (await this.findByEmail(email)) throw new ConflictException("Email này đã có trong danh sách.");
-    return this.repo.save(this.repo.create({ email, name: input.name ?? null, role: input.role, active: true, photoUrl: null, firebaseUid: null, lastLoginAt: null }));
+    const problem = input.password ? passwordProblem(input.password) : null;
+    if (problem) throw new BadRequestException(problem);
+    const u = await this.repo.save(this.repo.create({ email, name: input.name ?? null, role: input.role, active: true, photoUrl: null, firebaseUid: null, passwordHash: input.password ? await hashPassword(input.password) : null, lastLoginAt: null }));
+    return u;
   }
 
   async update(id: string, patch: { name?: string; role?: Role; active?: boolean }) {
