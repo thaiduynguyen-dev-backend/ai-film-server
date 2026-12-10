@@ -118,7 +118,14 @@ jobs:
             chmod 600 .env
 
             # Chỉ cài production dependencies (đã build sẵn ở CI)
-            npm ci --omit=dev --no-progress
+            # Chỉ cài lại khi package-lock.json đổi (lần deploy thường không cần)
+            HASH=$(sha256sum package-lock.json | cut -d' ' -f1)
+            if [ -d node_modules ] && [ "$(cat .deps-hash 2>/dev/null)" = "$HASH" ]; then
+              echo "package-lock.json không đổi, bỏ qua npm ci"
+            else
+              npm ci --omit=dev --no-progress
+              echo "$HASH" > .deps-hash
+            fi
             # Thư viện Python cho script của skill. Bỏ qua nếu đã có sẵn; server chưa có pip thì báo rõ cách cài.
             if ! python3 -c "import openpyxl" 2>/dev/null; then
               python3 -m pip install --user -r requirements.txt                 || python3 -m pip install --user --break-system-packages -r requirements.txt                 || { echo "Server chưa có pip. Chạy một lần: sudo apt install -y python3-pip (hoặc: sudo apt install -y python3-openpyxl)"; exit 1; }
