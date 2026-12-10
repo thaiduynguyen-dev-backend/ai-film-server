@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Repository } from "typeorm";
 import { env } from "../config/env";
-import { ArkTask } from "../entities";
+import { ArkTask, ExportRecord } from "../entities";
 import { StorageService } from "../storage/storage.service";
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
@@ -41,6 +41,8 @@ export type ExportJob = {
   progress: number;
   fileName: string;
   url?: string;
+  /** Mã bản ghi lịch sử xuất (có khi xong) */
+  recordId?: string;
   error?: string;
   createdAt: number;
 };
@@ -71,9 +73,9 @@ export class ExportService {
   private readonly log = new Logger("Export");
   private readonly jobs = new Map<string, ExportJob>();
 
-  constructor(@InjectRepository(ArkTask) private readonly tasks: Repository<ArkTask>, private readonly storage: StorageService) {}
+  constructor(@InjectRepository(ArkTask) private readonly tasks: Repository<ArkTask>, @InjectRepository(ExportRecord) private readonly records: Repository<ExportRecord>, private readonly storage: StorageService) {}
 
-  async start(input: ExportInput) {
+  async start(input: ExportInput, userId: string | null = null) {
     if (!this.storage.enabled) throw new ServiceUnavailableException("R2 chưa cấu hình nên chưa ghép và xuất được.");
     if (!SLUG.test(input.project ?? "")) throw new BadRequestException("Mã dự án không hợp lệ.");
     if (!EP.test(input.episode ?? "")) throw new BadRequestException("Mã tập không hợp lệ.");
@@ -94,7 +96,7 @@ export class ExportService {
     const job: ExportJob = { id: randomUUID(), status: "running", step: "Bắt đầu", progress: 0, fileName: `${name}.mp4`, createdAt: Date.now() };
     this.jobs.set(job.id, job);
     for (const [k, j] of this.jobs) if (Date.now() - j.createdAt > 6 * 3600_000) this.jobs.delete(k); // dọn job cũ
-    void this.work(job, input, name, rows, w, h);
+    void this.work(job, input, name, rows, w, h, userId);
     return job;
   }
 
@@ -104,7 +106,14 @@ export class ExportService {
     return j;
   }
 
-  private async work(job: ExportJob, input: ExportInput, name: string, rows: Row[], w: number, h: number) {
+  /** Các bản đã xuất của một tập, mới nhất trước. Liên kết tải được ký lại mỗi lần (24 giờ). */
+  async list(project: string, episode: string) {
+    if (!SLUG.test(project ?? "")) throw new BadRequestException("Mã dự án không hợp lệ.");
+    const rows = await this.records.find({ where: { projectId: project, ...(episode ? { episode } : {}) }, order: { createdAt: "DESC" }, take: 50 });
+    return Promise.all(rows.map(async (r) => ({ id: r.id, episode: r.episode, fileName: r.fileName, bytes: r.bytes, clipCount: r.clipCount, resolution: r.resolution, clips: r.clips, createdAt: r.createdAt, url: await this.storage.urlFor(r.key, 24 * 3600).catch(() => null) })));
+  }
+
+  private async work(job: ExportJob, input: ExportInput, name: string, rows: Row[], w: number, h: number, userId: string | null) {
     const ff = env().tools.ffmpegBin;
     const dir = join(tmpdir(), `afs-export-${job.id}`);
     try {
@@ -153,7 +162,11 @@ export class ExportService {
 
       job.step = "Tải lên R2";
       const key = `exports/${input.project}/${input.episode}/${name}-${Date.now()}.mp4`;
-      await this.storage.put(key, await readFile(out), "video/mp4", (await stat(out)).size);
+      const bytes = (await stat(out)).size;
+      await this.storage.put(key, await readFile(out), "video/mp4", bytes);
+      const res = (input.size ?? "1080") === "1080" ? "1080p" : input.size === "fixed" ? "720p" : "giữ gốc";
+      const rec = await this.records.save(this.records.create({ projectId: input.project, episode: input.episode, fileName: job.fileName, key, bytes, clipCount: n, resolution: res, clips: input.clips.map((c, i) => ({ clip: rows[i].clip, taskId: String(c.taskId), trim: rows[i].trim })), createdBy: userId }));
+      job.recordId = rec.id;
       job.url = await this.storage.urlFor(key, 24 * 3600);
       job.progress = 1;
       job.step = "Xong";

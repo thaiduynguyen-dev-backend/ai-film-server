@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Query, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { CurrentUser, Roles } from "../auth/auth.decorators";
 import type { User } from "../entities";
@@ -47,8 +47,14 @@ export class ArkController {
 
   /** Ghép các clip thật thành một video (chạy nền, hỏi tiến độ bằng GET export/:id) */
   @Post("export")
-  startExport(@Body() body: ExportInput) {
-    return this.exporter.start(body);
+  startExport(@Body() body: ExportInput, @CurrentUser() user: User) {
+    return this.exporter.start(body, user?.id ?? null);
+  }
+
+  /** Lịch sử các bản đã xuất của một tập (hoặc cả dự án nếu bỏ trống episode) */
+  @Get("exports")
+  listExports(@Query("project") project: string, @Query("episode") episode?: string) {
+    return this.exporter.list(project, episode ?? "");
   }
 
   @Get("export/:id")
