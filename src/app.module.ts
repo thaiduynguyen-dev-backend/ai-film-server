@@ -8,10 +8,11 @@ import { dbOptions } from "./db/options";
 import { DocsModule } from "./docs/docs.module";
 import { HealthModule } from "./health/health.module";
 import { ImportsModule } from "./imports/imports.module";
+import { UsageModule } from "./usage/usage.module";
 import { StorageModule } from "./storage/storage.module";
 import { UsersModule } from "./users/users.module";
 
 @Module({
-  imports: [TypeOrmModule.forRoot(dbOptions()), StorageModule, UsersModule, AuthModule, HealthModule, ImportsModule, AssetsModule, ArkModule, DocsModule, AgentModule],
+  imports: [TypeOrmModule.forRoot(dbOptions()), StorageModule, UsersModule, AuthModule, HealthModule, ImportsModule, AssetsModule, ArkModule, DocsModule, AgentModule, UsageModule],
 })
 export class AppModule {}

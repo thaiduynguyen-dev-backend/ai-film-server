@@ -84,16 +84,18 @@ export function env() {
       mentionStyle: (str("ARK_MENTION_STYLE", "bracket") === "keep" ? "keep" : "bracket") as "bracket" | "keep",
     },
 
-    /** Agent viết kịch bản: Claude viết, GPT review chéo. Thiếu key thì chạy mô phỏng (không gọi API, không tốn tiền). Giá nhập tay (USD mỗi triệu token), bỏ trống thì không tính tiền. */
+    /**
+     * Agent viết kịch bản: hai vai (viết, review) mỗi vai chọn một model của Anthropic hoặc OpenAI. Thiếu key thì chạy mô phỏng (không gọi API, không tốn tiền).
+     * AGENT_MODELS thêm model vào danh sách chọn, cách nhau bằng dấu phẩy, dạng `nhà_cung_cấp:mã_model:giá_input:giá_output` (USD mỗi triệu token),
+     * ví dụ `openai:ten-model:2:8`. Model Claude có sẵn giá mặc định. Không nhập giá thì không tính tiền.
+     */
     agent: {
       anthropicKey: str("ANTHROPIC_API_KEY"),
       openaiKey: str("OPENAI_API_KEY"),
-      writerModel: str("AGENT_WRITER_MODEL", "claude-opus-5-5"),
-      reviewerModel: str("AGENT_REVIEWER_MODEL"),
-      writerPriceIn: num("AGENT_WRITER_PRICE_IN", 0),
-      writerPriceOut: num("AGENT_WRITER_PRICE_OUT", 0),
-      reviewerPriceIn: num("AGENT_REVIEWER_PRICE_IN", 0),
-      reviewerPriceOut: num("AGENT_REVIEWER_PRICE_OUT", 0),
+      models: str("AGENT_MODELS"),
+      /** Vai mặc định, dạng `nhà_cung_cấp:mã_model` */
+      writer: str("AGENT_WRITER", "anthropic:claude-opus-5-5"),
+      reviewer: str("AGENT_REVIEWER"),
       /** Dừng khi tổng chi một lần chạy vượt mức này (USD). Chỉ có tác dụng khi đã nhập giá. */
       maxUsd: num("AGENT_MAX_USD", 3),
       maxRounds: num("AGENT_MAX_ROUNDS", 2),

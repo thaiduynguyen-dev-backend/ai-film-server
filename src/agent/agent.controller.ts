@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, Post } from "@nestjs/common";
-import { Roles } from "../auth/auth.decorators";
+import { CurrentUser, Roles } from "../auth/auth.decorators";
+import type { User } from "../entities";
 import { AgentService, type AgentInput } from "./agent.service";
 
 /** Agent viết kịch bản từ ý tưởng. Gọi API trả phí nên chỉ editor trở lên. */
@@ -14,8 +15,8 @@ export class AgentController {
   }
 
   @Post("runs")
-  start(@Body() body: AgentInput) {
-    return this.agent.start(body ?? {});
+  start(@Body() body: AgentInput, @CurrentUser() user: User) {
+    return this.agent.start({ ...(body ?? {}), userId: user?.id ?? null });
   }
 
   @Get("runs/:id")

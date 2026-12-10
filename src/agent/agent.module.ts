@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
+import { UsageModule } from "../usage/usage.module";
 import { AgentController } from "./agent.controller";
 import { AgentService } from "./agent.service";
 
-@Module({ controllers: [AgentController], providers: [AgentService] })
+@Module({ imports: [UsageModule], controllers: [AgentController], providers: [AgentService] })
 export class AgentModule {}

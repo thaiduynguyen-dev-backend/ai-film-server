@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { env } from "../config/env";
+import { UsageService } from "../usage/usage.service";
 
 export type AgentStep = {
   id: number;
@@ -21,10 +22,13 @@ export type AgentStep = {
 
 export type AgentRun = {
   id: string;
+  userId?: string | null;
   status: "running" | "done" | "failed";
   idea: string;
   ratio: string;
   mock: boolean;
+  writer: string;
+  reviewer: string;
   steps: AgentStep[];
   result?: string;
   error?: string;
@@ -32,7 +36,17 @@ export type AgentRun = {
   createdAt: number;
 };
 
-export type AgentInput = { idea?: string; ratio?: string; episodes?: number };
+export type AgentInput = { userId?: string | null; idea?: string; ratio?: string; episodes?: number; writer?: string; reviewer?: string };
+
+export type AgentModel = { id: string; provider: "anthropic" | "openai"; model: string; priceIn: number; priceOut: number; ready: boolean };
+
+/** Model Claude có sẵn giá mặc định (USD mỗi triệu token, tra 10/12/2026). Model OpenAI do người dùng khai trong AGENT_MODELS. */
+const BUILTIN: [string, number, number][] = [
+  ["claude-opus-5-5", 4, 20],
+  ["claude-sonnet-5-5", 2, 10],
+  ["claude-haiku-5-5", 0.1, 0.5],
+  ["claude-fable-5-2", 8, 40],
+];
 
 const IDEA_MAX = 4000;
 const SKILL_MAX = 24_000;
@@ -56,15 +70,41 @@ export class AgentService {
   private readonly log = new Logger("Agent");
   private readonly runs = new Map<string, AgentRun>();
 
+  constructor(private readonly usage: UsageService) {}
+
+  /** Danh sách model chọn được: Claude có sẵn, cộng các model khai trong AGENT_MODELS. */
+  catalog(): AgentModel[] {
+    const a = env().agent;
+    const out = new Map<string, AgentModel>();
+    const add = (provider: "anthropic" | "openai", model: string, priceIn: number, priceOut: number) => {
+      const id = `${provider}:${model}`;
+      out.set(id, { id, provider, model, priceIn, priceOut, ready: provider === "anthropic" ? !!a.anthropicKey : !!a.openaiKey });
+    };
+    for (const [m, i, o] of BUILTIN) add("anthropic", m, i, o);
+    for (const raw of a.models.split(",").map((x) => x.trim()).filter(Boolean)) {
+      const [provider, model, pin, pout] = raw.split(":");
+      if ((provider !== "anthropic" && provider !== "openai") || !model) continue;
+      add(provider, model, Number(pin) || 0, Number(pout) || 0);
+    }
+    return [...out.values()];
+  }
+
+  private pick(id: string | undefined, fallback: string): AgentModel | undefined {
+    const cat = this.catalog();
+    return cat.find((m) => m.id === id) ?? cat.find((m) => m.id === fallback);
+  }
+
   status() {
     const a = env().agent;
-    const writerReal = !!a.anthropicKey;
-    const reviewerReal = !!a.openaiKey && !!a.reviewerModel;
+    const models = this.catalog();
+    const defReviewer = a.reviewer || models.find((m) => m.provider === "openai")?.id || models.find((m) => m.id !== a.writer)?.id || "";
+    const w = this.pick(a.writer, a.writer);
+    const r = this.pick(defReviewer, defReviewer);
     return {
-      mock: !(writerReal && reviewerReal),
-      writer: { provider: "anthropic", model: a.writerModel, ready: writerReal },
-      reviewer: { provider: "openai", model: a.reviewerModel || "(chưa đặt AGENT_REVIEWER_MODEL)", ready: reviewerReal },
-      priced: a.writerPriceIn > 0 || a.reviewerPriceIn > 0,
+      mock: !(w?.ready && r?.ready),
+      models,
+      writer: w?.id ?? a.writer,
+      reviewer: r?.id ?? "",
       maxUsd: a.maxUsd,
       maxRounds: a.maxRounds,
     };
@@ -82,7 +122,13 @@ export class AgentService {
     if (idea.length > IDEA_MAX) throw new BadRequestException(`Ý tưởng dài quá ${IDEA_MAX} ký tự.`);
     const ratio = input.ratio === "16:9" ? "16:9" : "9:16";
     const st = this.status();
-    const run: AgentRun = { id: randomUUID(), status: "running", idea, ratio, mock: st.mock, steps: [], costUsd: st.priced ? 0 : null, createdAt: Date.now() };
+    const cat = this.catalog();
+    const w = cat.find((m) => m.id === input.writer) ?? cat.find((m) => m.id === st.writer);
+    const r = cat.find((m) => m.id === input.reviewer) ?? cat.find((m) => m.id === st.reviewer);
+    if (input.writer && !cat.some((m) => m.id === input.writer)) throw new BadRequestException("Model viết không có trong danh sách.");
+    if (input.reviewer && !cat.some((m) => m.id === input.reviewer)) throw new BadRequestException("Model review không có trong danh sách.");
+    const priced = !!w && !!r && (w.priceIn > 0 || w.priceOut > 0 || r.priceIn > 0 || r.priceOut > 0);
+    const run: AgentRun = { id: randomUUID(), userId: input.userId ?? null, status: "running", idea, ratio, mock: !(w?.ready && r?.ready), writer: w?.id ?? "", reviewer: r?.id ?? "", steps: [], costUsd: priced ? 0 : null, createdAt: Date.now() };
     this.runs.set(run.id, run);
     while (this.runs.size > KEEP_RUNS) this.runs.delete(this.runs.keys().next().value as string);
     void this.work(run, Math.max(1, Math.min(8, Math.round(Number(input.episodes) || 1)))).catch((err: Error) => {
@@ -110,13 +156,13 @@ export class AgentService {
     const brief = `Ý tưởng: ${run.idea}\nTỉ lệ: ${run.ratio}\nSố tập cần viết: ${episodes}`;
     const writerSys = skill ? `${SYSTEM_WRITER}\n\n=== QUY TẮC SKILL KỊCH BẢN ===\n${skill}` : SYSTEM_WRITER;
 
-    let draft = await this.step(run, "writer", "Claude viết kịch bản", writerSys, brief);
+    let draft = await this.step(run, "writer", "Viết kịch bản", writerSys, brief);
     for (let round = 1; round <= a.maxRounds; round++) {
       this.guard(run);
-      const review = await this.step(run, "reviewer", `GPT review (vòng ${round})`, SYSTEM_REVIEWER, `${brief}\n\n=== KỊCH BẢN ===\n${draft}`);
+      const review = await this.step(run, "reviewer", `Review (vòng ${round})`, SYSTEM_REVIEWER, `${brief}\n\n=== KỊCH BẢN ===\n${draft}`);
       if (/^\s*DAT\b/i.test(review)) break;
       this.guard(run);
-      draft = await this.step(run, "reviser", `Claude sửa theo review (vòng ${round})`, writerSys, `${brief}\n\n=== BẢN HIỆN TẠI ===\n${draft}\n\n=== REVIEW ===\n${review}\n\nSửa lại toàn bộ kịch bản theo review, giữ nguyên phần đã đạt.`);
+      draft = await this.step(run, "reviser", `Sửa theo review (vòng ${round})`, writerSys, `${brief}\n\n=== BẢN HIỆN TẠI ===\n${draft}\n\n=== REVIEW ===\n${review}\n\nSửa lại toàn bộ kịch bản theo review, giữ nguyên phần đã đạt.`);
     }
     run.result = draft;
     run.status = "done";
@@ -130,26 +176,25 @@ export class AgentService {
 
   private async step(run: AgentRun, role: AgentStep["role"], label: string, system: string, user: string): Promise<string> {
     const a = env().agent;
-    const writing = role !== "reviewer";
-    const real = run.mock ? false : true;
+    const m = this.catalog().find((x) => x.id === (role === "reviewer" ? run.reviewer : run.writer));
+    const real = !run.mock && !!m;
     const step: AgentStep = {
       id: run.steps.length + 1, role, label,
-      provider: !real ? "mock" : writing ? "anthropic" : "openai",
-      model: !real ? "mô phỏng" : writing ? a.writerModel : a.reviewerModel,
+      provider: real ? m!.provider : "mock",
+      model: real ? m!.model : "mô phỏng",
       status: "running", text: "", inTok: 0, outTok: 0, costUsd: null, ms: 0,
     };
     run.steps.push(step);
     const t0 = Date.now();
-    const r = !real ? await this.fake(role, run) : writing ? await this.claude(a.anthropicKey, a.writerModel, system, user) : await this.gpt(a.openaiKey, a.reviewerModel, system, user);
+    const r = !real ? await this.fake(role, run) : m!.provider === "anthropic" ? await this.claude(a.anthropicKey, m!.model, system, user) : await this.gpt(a.openaiKey, m!.model, system, user);
     step.text = r.text;
     step.inTok = r.inTok;
     step.outTok = r.outTok;
     step.ms = Date.now() - t0;
-    const pin = writing ? a.writerPriceIn : a.reviewerPriceIn;
-    const pout = writing ? a.writerPriceOut : a.reviewerPriceOut;
-    if (real && (pin > 0 || pout > 0)) {
-      step.costUsd = (r.inTok * pin + r.outTok * pout) / 1_000_000;
+    if (real && (m!.priceIn > 0 || m!.priceOut > 0)) {
+      step.costUsd = (r.inTok * m!.priceIn + r.outTok * m!.priceOut) / 1_000_000;
       run.costUsd = (run.costUsd ?? 0) + step.costUsd;
+      void this.usage.record({ kind: "agent", model: m!.id, usd: step.costUsd, inTok: r.inTok, outTok: r.outTok, ref: run.id, userId: run.userId });
     }
     step.status = "done";
     return r.text;

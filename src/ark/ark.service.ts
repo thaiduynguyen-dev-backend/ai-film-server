@@ -4,6 +4,7 @@ import { In, Repository } from "typeorm";
 import { env } from "../config/env";
 import type { ModelKey, Resolution, TaskStatus } from "../domain/types";
 import { ArkTask } from "../entities";
+import { UsageService } from "../usage/usage.service";
 import { StorageService } from "../storage/storage.service";
 import { ArkClient, ArkError, buildCreateBody, buildFinalBody, DRAFT_TTL_MS, FINAL_RES, type ArkTaskInfo } from "./ark.client";
 import { ARK_MODELS, costFromTokens, costOf, tokensOf } from "./ark.models";
@@ -48,7 +49,7 @@ export class ArkService {
   private readonly log = new Logger("Ark");
   private readonly refreshing = new Set<string>();
 
-  constructor(@InjectRepository(ArkTask) private readonly tasks: Repository<ArkTask>, private readonly storage: StorageService) {}
+  constructor(@InjectRepository(ArkTask) private readonly tasks: Repository<ArkTask>, private readonly storage: StorageService, private readonly usage: UsageService) {}
 
   private client() {
     const e = env().ark;
@@ -196,7 +197,7 @@ export class ArkService {
    * Ảnh mặt người do Seedream 5.0 tạo (cùng tài khoản, trong 30 ngày) được Seedance tin cậy; bản chép sang R2 chưa kiểm chứng
    * là có được tin cậy không (BytePlus cảnh báo nén hoặc chuyển tiếp có thể làm mất tin cậy), nên lưu byte gốc, không xử lý lại.
    */
-  async generateImage(input: { project?: string; name?: string; prompt?: string; ratio?: string; model?: string }) {
+  async generateImage(input: { project?: string; name?: string; prompt?: string; ratio?: string; model?: string }, userId: string | null = null) {
     const e = env().ark;
     if (!e.apiKey) throw new ServiceUnavailableException("Máy chủ chưa có ARK_API_KEY nên chưa tạo ảnh được.");
     if (!this.storage.enabled) throw new ServiceUnavailableException("R2 chưa cấu hình nên chưa lưu được ảnh.");
@@ -228,6 +229,7 @@ export class ArkService {
     const png = buf.length > 8 && buf.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
     const key = `assets/${project}/${name}/${Date.now()}.${png ? "png" : "jpg"}`;
     await this.storage.put(key, buf, png ? "image/png" : "image/jpeg", buf.length);
+    await this.usage.record({ kind: "image", model: modelId, usd: pick.price, ref: `${project}/${name}`, userId });
     return { key, url: await this.storage.urlFor(key), size, model: modelId, costUsd: pick.price };
   }
 
