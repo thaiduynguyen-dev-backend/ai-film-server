@@ -197,7 +197,7 @@ export class ArkService {
    * Ảnh mặt người do Seedream 5.0 tạo (cùng tài khoản, trong 30 ngày) được Seedance tin cậy; bản chép sang R2 chưa kiểm chứng
    * là có được tin cậy không (BytePlus cảnh báo nén hoặc chuyển tiếp có thể làm mất tin cậy), nên lưu byte gốc, không xử lý lại.
    */
-  async generateImage(input: { project?: string; name?: string; prompt?: string; ratio?: string; model?: string }, userId: string | null = null) {
+  async generateImage(input: { project?: string; name?: string; prompt?: string; ratio?: string; model?: string; refs?: string[] }, userId: string | null = null) {
     const e = env().ark;
     if (!e.apiKey) throw new ServiceUnavailableException("Máy chủ chưa có ARK_API_KEY nên chưa tạo ảnh được.");
     if (!this.storage.enabled) throw new ServiceUnavailableException("R2 chưa cấu hình nên chưa lưu được ảnh.");
@@ -212,7 +212,15 @@ export class ArkService {
     const pick = IMAGE_MODELS[input.model ?? "5.0-lite"];
     if (!pick) throw new BadRequestException("Model ảnh không hợp lệ.");
     const modelId = pick.id();
-    const body = { model: modelId, prompt, size, response_format: "url", watermark: false };
+    // Ảnh tham chiếu (tạo ảnh từ ảnh): chỉ nhận ảnh của chính dự án này trên R2, tối đa 4
+    const refs = Array.isArray(input.refs) ? input.refs : [];
+    if (refs.length > 4) throw new BadRequestException("Tối đa 4 ảnh tham chiếu.");
+    for (const k of refs) {
+      if (typeof k !== "string" || !k.startsWith(`assets/${project}/`) || k.includes("..")) throw new BadRequestException("Ảnh tham chiếu không hợp lệ.");
+    }
+    const refUrls = await Promise.all(refs.map((k) => this.storage.urlFor(k, 900)));
+    const body: Record<string, unknown> = { model: modelId, prompt, size, response_format: "url", watermark: false };
+    if (refUrls.length) body.image = refUrls.length === 1 ? refUrls[0] : refUrls;
     let url: string | undefined;
     try {
       const r = await this.client().createImage(body);

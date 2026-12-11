@@ -141,7 +141,7 @@ export class AgentService {
     return run;
   }
 
-  private async skillText(): Promise<string> {
+  async skillText(): Promise<string> {
     try {
       const t = await readFile(resolve(process.cwd(), "skills/kich-ban-seedance-ver-9/SKILL.md"), "utf8");
       return t.slice(0, SKILL_MAX);

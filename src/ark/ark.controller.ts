@@ -24,7 +24,7 @@ export class ArkController {
 
   /** Tạo ảnh tài sản bằng Seedream từ prompt ảnh, lưu về R2. Tốn tiền thật (khoảng $0,035 mỗi ảnh). */
   @Post("images")
-  generateImage(@Body() body: { project?: string; name?: string; prompt?: string; ratio?: string; model?: string }, @CurrentUser() user: User) {
+  generateImage(@Body() body: { project?: string; name?: string; prompt?: string; ratio?: string; model?: string; refs?: string[] }, @CurrentUser() user: User) {
     return this.ark.generateImage(body ?? {}, user?.id ?? null);
   }
 
