@@ -8,6 +8,8 @@ export type ChatMsg = {
   at: number;
   chips?: string[];
   premises?: { title: string; hook: string }[];
+  /** File Agent đã viết trong tin này (kịch bản .md), lưu cùng cuộc chat để xem và tải về */
+  files?: { name: string; content: string }[];
   /** Chỉ tin của Agent: token và tiền của lượt gọi tạo ra tin này */
   inTok?: number;
   outTok?: number;
@@ -36,6 +38,10 @@ export class AgentChat {
   /** Model trả lời, dạng `nhà_cung_cấp:mã_model` */
   @Column({ type: "varchar", length: 96, default: "" })
   model: string;
+
+  /** Skill nạp cho Agent (mã thư mục trong server/skills); rỗng là không dùng skill */
+  @Column({ type: "varchar", length: 64, default: "kich-ban-seedance-ver-9" })
+  skill: string;
 
   @Column({ type: "simple-json" })
   messages: ChatMsg[];

@@ -78,6 +78,8 @@ export class ImportsService {
     try {
       const bridge = join(this.py.bridgeDir, "import_tap.py");
       const args = ["--skills", skillDir, flag, path];
+      // Không kiểm theo skill: chỉ đọc xlsx, bỏ bước chạy bộ kiểm prompt của skill
+      if (input.skill === "none") args.push("--no-check");
       if (input.kind === "xlsx" && input.tap) args.push("--tap", String(input.tap));
       const r = await this.py.run(bridge, args, { timeoutMs: 60_000 });
 

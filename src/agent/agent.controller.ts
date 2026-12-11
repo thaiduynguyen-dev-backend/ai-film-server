@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, Patch, Post } from "@nestjs/commo
 import { CurrentUser, Roles } from "../auth/auth.decorators";
 import type { User } from "../entities";
 import { AgentService, type AgentInput } from "./agent.service";
-import { ChatService } from "./chat.service";
+import { CHAT_SKILLS, ChatService } from "./chat.service";
 
 /** Agent viết kịch bản từ ý tưởng. Gọi API trả phí nên chỉ editor trở lên. */
 @Roles("editor")
@@ -12,7 +12,7 @@ export class AgentController {
 
   @Get("status")
   status() {
-    return this.agent.status();
+    return { ...this.agent.status(), skills: CHAT_SKILLS };
   }
 
   @Post("runs")
@@ -33,7 +33,7 @@ export class AgentController {
   }
 
   @Post("chats")
-  createChat(@Body() body: { idea?: string; ratio?: string; model?: string }, @CurrentUser() user: User) {
+  createChat(@Body() body: { idea?: string; ratio?: string; model?: string; mock?: boolean; skill?: string }, @CurrentUser() user: User) {
     return this.chat.create({ ...(body ?? {}), userId: user?.id ?? null });
   }
 

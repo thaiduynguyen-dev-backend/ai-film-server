@@ -12,7 +12,10 @@ const HISTORY_MAX = 40;
 const IDEA_MAX = 4000;
 const TEXT_MAX = 6000;
 
-const SYSTEM_CHAT = [
+/** Skill chọn được cho chat. Không chọn skill nào (rỗng) thì Agent làm tự do theo yêu cầu. */
+export const CHAT_SKILLS = [{ id: "kich-ban-seedance-ver-9", label: "Kịch bản Seedance (ver 9)" }];
+
+const SYSTEM_LINES = [
   "Bạn là Agent biên kịch phim ngắn dọc (microdrama) để dựng bằng AI Seedance, trò chuyện trực tiếp với người làm phim trong một công cụ nội bộ.",
   "Việc của bạn ở khâu này: hỏi đáp để định hướng, rồi đề xuất premise, rồi cùng người dùng chốt trước khi viết kịch bản.",
   "Quy tắc trò chuyện:",
@@ -23,6 +26,17 @@ const SYSTEM_CHAT = [
   "Định dạng đặc biệt (giao diện đọc được), đặt ở CUỐI tin, mỗi dòng một thẻ, không giải thích thẻ:",
   "- Gợi ý trả lời nhanh khi câu hỏi có vài đáp án ngắn: [[chips: đáp án 1 | đáp án 2 | đáp án 3]] (tối đa 5 đáp án, mỗi đáp án dưới 40 ký tự).",
   "- Khi đề xuất premise: ba dòng [[premise: Tiêu đề ngắn || Một câu hook]] và không dùng chips.",
+  "- Khi người dùng nhờ viết kịch bản (hoặc bạn viết xong một tập sau khi premise đã chốt): đặt TOÀN BỘ nội dung kịch bản trong một khối [[file: ten_file.md]] ... [[/file]] (tên không dấu, chữ thường, nối bằng gạch dưới, ví dụ kich_ban_t1.md). Trong file dùng tiêu đề Markdown để công cụ nhập được: '# Tập N: tên', '## Nhân vật', '## Đạo cụ', '## Bối cảnh' (mỗi mục một dòng gạch đầu dòng 'Tên: mô tả'), '## Giọng nói', rồi '## Cảnh 1', '## Cảnh 2'… với thoại dạng TÊN: \"câu thoại\".",
+  "  Nội dung trong khối là file hoàn chỉnh, gồm nhân vật, đạo cụ, địa điểm, giọng nói đã định sẵn và các beat. Phần chat nằm ngoài khối chỉ tóm tắt ngắn và liệt kê CẦN XÁC NHẬN, không chép lại kịch bản.",
+  "  Nếu người dùng đòi viết trước khi chốt premise thì vẫn viết, nhưng ghi rõ các giả định ở đầu file. Sửa kịch bản thì gửi lại file đầy đủ với cùng tên.",
+];
+const FORMAT_LINES = SYSTEM_LINES.slice(SYSTEM_LINES.findIndex((l) => l.startsWith("Định dạng đặc biệt")));
+const SYSTEM_SKILL = SYSTEM_LINES.join("\n");
+/** Không dùng skill: không ép quy trình hỏi đáp hay luật của skill, chỉ giữ định dạng thẻ để giao diện đọc được. */
+const SYSTEM_FREE = [
+  "Bạn là trợ lý biên kịch phim ngắn dọc (microdrama) để dựng bằng AI, trò chuyện trực tiếp với người làm phim trong một công cụ nội bộ.",
+  "Không theo quy trình cố định nào: làm đúng điều người dùng yêu cầu, chỉ hỏi lại khi thiếu thông tin quan trọng. Viết tiếng Việt, ngắn gọn.",
+  ...FORMAT_LINES,
 ].join("\n");
 
 type Usage = { inTok: number; outTok: number; usd: number | null };
@@ -67,7 +81,8 @@ export class ChatService {
     return this.mine(id, userId);
   }
 
-  async create(input: { userId: string | null; idea?: string; ratio?: string; model?: string }) {
+  async create(input: { userId: string | null; idea?: string; ratio?: string; model?: string; mock?: boolean; skill?: string }) {
+    if (input.skill && !CHAT_SKILLS.some((s) => s.id === input.skill)) throw new BadRequestException("Skill không có trong danh sách.");
     const idea = (input.idea ?? "").trim();
     if (!idea) throw new BadRequestException("Chưa có ý tưởng.");
     if (idea.length > IDEA_MAX) throw new BadRequestException(`Ý tưởng dài quá ${IDEA_MAX} ký tự.`);
@@ -77,7 +92,9 @@ export class ChatService {
       userId: input.userId,
       title: idea.split(/\r?\n/)[0].slice(0, 48).trim() || "Cuộc chat mới",
       ratio: input.ratio === "16:9" ? "16:9" : "9:16",
-      model: input.model || this.defaultModel(),
+      // mock=true: chạy thử (mô phỏng, không gọi model, không tốn tiền)
+      model: input.mock ? "" : input.model || this.defaultModel(),
+      skill: input.skill === undefined ? CHAT_SKILLS[0].id : input.skill,
       messages: [{ id: randomUUID(), role: "user", text: idea, at: Date.now() }],
       stages: this.fresh(),
       budget: 5,
@@ -99,7 +116,7 @@ export class ChatService {
     return this.reply(chat);
   }
 
-  async patch(id: string, userId: string | null, p: { title?: string; stages?: Record<string, StageState>; budget?: number; paused?: boolean; model?: string }) {
+  async patch(id: string, userId: string | null, p: { title?: string; stages?: Record<string, StageState>; budget?: number; paused?: boolean; model?: string; skill?: string }) {
     const c = await this.mine(id, userId);
     if (typeof p.title === "string" && p.title.trim()) c.title = p.title.trim().slice(0, 120);
     if (typeof p.budget === "number" && Number.isFinite(p.budget)) c.budget = Math.max(0, Math.min(1000, p.budget));
@@ -107,6 +124,10 @@ export class ChatService {
     if (p.model !== undefined) {
       if (p.model && !this.agent.catalog().some((m) => m.id === p.model)) throw new BadRequestException("Model không có trong danh sách.");
       c.model = p.model;
+    }
+    if (p.skill !== undefined) {
+      if (p.skill && !CHAT_SKILLS.some((s) => s.id === p.skill)) throw new BadRequestException("Skill không có trong danh sách.");
+      c.skill = p.skill;
     }
     if (p.stages && typeof p.stages === "object") {
       const next = { ...c.stages };
@@ -137,7 +158,7 @@ export class ChatService {
       let raw: string;
       let u: Usage = { inTok: 0, outTok: 0, usd: null };
       if (real) {
-        const r = await this.claude(m!.model, chat.messages, m!.priceIn, m!.priceOut);
+        const r = await this.claude(m!.model, chat.messages, m!.priceIn, m!.priceOut, chat.skill);
         raw = r.text;
         u = r.usage;
       } else {
@@ -164,7 +185,14 @@ export class ChatService {
   private parse(raw: string): ChatMsg {
     const chips: string[] = [];
     const premises: { title: string; hook: string }[] = [];
+    const files: { name: string; content: string }[] = [];
     const text = raw
+      .replace(/\[\[\s*file\s*:\s*([^\]]+?)\s*\]\]([\s\S]*?)\[\[\s*\/file\s*\]\]/gi, (_, name: string, body: string) => {
+        const base = (name.split(/[\\/]/).pop() ?? "kich_ban").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").replace(/\s+/g, "_").replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 100) || "kich_ban";
+        const content = body.trim().slice(0, 200_000);
+        if (content) files.push({ name: /\.[A-Za-z0-9]{1,5}$/.test(base) ? base : `${base}.md`, content });
+        return "";
+      })
       .replace(/\[\[\s*chips\s*:\s*([^\]]*)\]\]/gi, (_, body: string) => {
         for (const c of body.split("|").map((s) => s.trim()).filter(Boolean)) chips.push(c.slice(0, 60));
         return "";
@@ -176,7 +204,7 @@ export class ChatService {
       })
       .replace(/\n{3,}/g, "\n\n")
       .trim();
-    return { id: randomUUID(), role: "agent", text: text || "(Agent không trả nội dung)", at: Date.now(), ...(chips.length && !premises.length ? { chips: chips.slice(0, 5) } : {}), ...(premises.length ? { premises: premises.slice(0, 3) } : {}) };
+    return { id: randomUUID(), role: "agent", text: text || (files.length ? "Mình đã viết xong, file ở dưới." : "(Agent không trả nội dung)"), at: Date.now(), ...(chips.length && !premises.length ? { chips: chips.slice(0, 5) } : {}), ...(premises.length ? { premises: premises.slice(0, 3) } : {}), ...(files.length ? { files } : {}) };
   }
 
   /** Lịch sử gửi cho model: Agent -> assistant, tin liên tiếp cùng vai gộp lại, bắt đầu bằng tin người dùng. */
@@ -185,6 +213,7 @@ export class ChatService {
     for (const m of messages.slice(-HISTORY_MAX)) {
       const role = m.role === "user" ? "user" : "assistant";
       let content = m.text;
+      if (m.files?.length) content += m.files.map((f) => `\n[[file: ${f.name}]]\n${f.content}\n[[/file]]`).join("");
       if (m.premises?.length) content += `\n(Đã hiện ${m.premises.length} premise: ${m.premises.map((p) => `${p.title} - ${p.hook}`).join("; ")})`;
       const last = out[out.length - 1];
       if (last && last.role === role) last.content += `\n\n${content}`;
@@ -194,16 +223,16 @@ export class ChatService {
     return out;
   }
 
-  private async claude(model: string, messages: ChatMsg[], priceIn: number, priceOut: number) {
+  private async claude(model: string, messages: ChatMsg[], priceIn: number, priceOut: number, skillId: string) {
     const key = env().agent.anthropicKey;
-    const skill = await this.agent.skillText();
+    const skill = skillId ? await this.agent.skillText(skillId) : "";
     // Quy tắc skill dài và không đổi giữa các lượt: đặt cache để các lượt sau chỉ tính 10% giá input
-    const system: { type: "text"; text: string; cache_control?: { type: "ephemeral" } }[] = [{ type: "text", text: SYSTEM_CHAT }];
+    const system: { type: "text"; text: string; cache_control?: { type: "ephemeral" } }[] = [{ type: "text", text: skillId ? SYSTEM_SKILL : SYSTEM_FREE }];
     if (skill) system.push({ type: "text", text: `=== QUY TẮC SKILL KỊCH BẢN ===\n${skill}`, cache_control: { type: "ephemeral" } });
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model, max_tokens: 2500, system, messages: this.history(messages) }),
+      body: JSON.stringify({ model, max_tokens: 8000, system, messages: this.history(messages) }),
       signal: AbortSignal.timeout(120_000),
     });
     const body = (await res.json().catch(() => null)) as {

@@ -51,7 +51,8 @@ export class PythonService {
 
   /** Đường dẫn tuyệt đối của skill theo id; chỉ nhận id nằm trong danh sách (không cho đường dẫn tùy ý). Không có id thì dùng mặc định. */
   resolveSkill(id?: string): string | null {
-    if (!id) return this.skillsDir;
+    // "none": không kiểm theo skill (vẫn cần một thư mục skill để nạp bộ đọc, dùng mặc định)
+    if (!id || id === "none") return this.skillsDir;
     const hit = this.listSkills().find((x) => x.id === id);
     return hit ? join(this.skillsRoot, hit.id) : null;
   }

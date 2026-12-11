@@ -265,13 +265,14 @@ def run(a):
         if int(r["Tập"]) == tap and n and n not in chars:
             chars.append(n)
 
-    items = run_check(os.path.abspath(a.skills), prompts) if prompts else []
-    ver = (re.search(r"ver-(\d+)", skills.replace("\\", "/")) or [None, ""])[1]
+    no_check = bool(getattr(a, "no_check", False))
+    items = [] if no_check else (run_check(os.path.abspath(a.skills), prompts) if prompts else [])
+    ver = "" if no_check else (re.search(r"ver-(\d+)", skills.replace("\\", "/")) or [None, ""])[1]
     title = next((h for h in heads.values() if h), f"Tập {tap}")
 
     out = {
         "source": "xlsx", "tap": tap, "title": f"Tập {tap}", "taps": taps, "language": "EN", "level": "",
-        "meta": {"skill": f"ver {ver}", "cảnh": title}, "characters": chars, "init": {}, "scenes": [b["scene"] for b in beats],
+        "meta": {"skill": "không kiểm" if no_check else f"ver {ver}", "cảnh": title}, "characters": chars, "init": {}, "scenes": [b["scene"] for b in beats],
         "kieu_ket": "", "kieu_ket_ly_do": "", "beats": beats,
         "clips": [{"clip": p["clip"], "beats": [b["id"] for b in beats if b["clip"] == p["clip"]], "seconds": p["seconds"], "shots": p["shotCount"]} for p in prompts],
         "assets": [{"name": i["name"], "type": i["type"]} for i in imgs],

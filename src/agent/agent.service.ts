@@ -141,9 +141,10 @@ export class AgentService {
     return run;
   }
 
-  async skillText(): Promise<string> {
+  async skillText(id = "kich-ban-seedance-ver-9"): Promise<string> {
+    if (!/^[a-z0-9-]{1,64}$/.test(id)) return "";
     try {
-      const t = await readFile(resolve(process.cwd(), "skills/kich-ban-seedance-ver-9/SKILL.md"), "utf8");
+      const t = await readFile(resolve(process.cwd(), `skills/${id}/SKILL.md`), "utf8");
       return t.slice(0, SKILL_MAX);
     } catch {
       return "";
