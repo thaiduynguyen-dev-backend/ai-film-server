@@ -2,6 +2,7 @@ import { Body, Controller, Get, Param, Post, Query, UploadedFile, UseInterceptor
 import { FileInterceptor } from "@nestjs/platform-express";
 import { CurrentUser, Roles } from "../auth/auth.decorators";
 import type { User } from "../entities";
+import { AssetLibService } from "./asset-lib.service";
 import { ArkService, type SendInput } from "./ark.service";
 import { ExportService, type ExportInput } from "./export.service";
 import { VideoOpsService } from "./video-ops.service";
@@ -10,7 +11,19 @@ import { VideoOpsService } from "./video-ops.service";
 @Roles("editor")
 @Controller("ark")
 export class ArkController {
-  constructor(private readonly ark: ArkService, private readonly exporter: ExportService, private readonly ops: VideoOpsService) {}
+  constructor(private readonly ark: ArkService, private readonly exporter: ExportService, private readonly ops: VideoOpsService, private readonly lib: AssetLibService) {}
+
+  /** Thư viện asset BytePlus: các ảnh/audio đã tải lên và asset-id của chúng (tự hỏi lại trạng thái những cái còn đang xử lý). */
+  @Get("assets")
+  async assetLib(@Query("project") project?: string) {
+    return { enabled: this.lib.enabled, items: this.lib.enabled ? await this.lib.list(project || undefined) : [] };
+  }
+
+  /** Đăng ký lại một asset bị lỗi. */
+  @Post("assets/:id/retry")
+  retryAsset(@Param("id") id: string) {
+    return this.lib.retry(id);
+  }
 
   @Get("status")
   status() {

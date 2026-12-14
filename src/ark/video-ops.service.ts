@@ -11,7 +11,7 @@ import { ArkTask } from "../entities";
 import { StorageService } from "../storage/storage.service";
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
-const NAME = /^[A-Za-z][A-Za-z0-9]{0,63}$/;
+const NAME = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
 const CLIP = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** MP4/MOV: có hộp "ftyp" ở byte 4..8. WebM: mở đầu bằng 1A 45 DF A3. */

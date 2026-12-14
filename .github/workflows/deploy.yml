@@ -117,6 +117,8 @@ jobs:
             ANTHROPIC_API_KEY=${{ secrets.ANTHROPIC_API_KEY }}
             OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}
             AGENT_MAX_USD=${{ secrets.AGENT_MAX_USD }}
+            BYTEPLUS_ACCESS_KEY=${{ secrets.BYTEPLUS_ACCESS_KEY }}
+            BYTEPLUS_SECRET_KEY=${{ secrets.BYTEPLUS_SECRET_KEY }}
             EOF
             chmod 600 .env
 

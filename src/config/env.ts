@@ -71,6 +71,19 @@ export function env() {
       endpoint: str("R2_ENDPOINT").replace(/\/$/, ""),
     },
 
+    /**
+     * Thư viện asset của BytePlus (đăng ký ảnh thành asset-id, dùng `asset://ID` làm tham chiếu). API này chỉ nhận khóa IAM Access Key (AK/SK), không dùng ARK_API_KEY.
+     * Nhóm asset tạo tự động ở lần đăng ký đầu; đặt BYTEPLUS_ASSET_GROUP_ID để dùng nhóm có sẵn.
+     */
+    byteplus: {
+      accessKey: str("BYTEPLUS_ACCESS_KEY"),
+      secretKey: str("BYTEPLUS_SECRET_KEY"),
+      region: str("BYTEPLUS_REGION", "ap-southeast-1"),
+      host: str("BYTEPLUS_OPENAPI_HOST", "ark.ap-southeast-1.byteplusapi.com"),
+      groupId: str("BYTEPLUS_ASSET_GROUP_ID"),
+      project: str("BYTEPLUS_PROJECT", "default"),
+    },
+
     ark: {
       apiKey: str("ARK_API_KEY"),
       baseUrl: str("ARK_BASE_URL", "https://ark.ap-southeast.bytepluses.com/api/v3").replace(/\/$/, ""),

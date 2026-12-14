@@ -34,6 +34,28 @@ export const ARK_MODELS: Record<ModelKey, ArkModel> = {
     resolutions: ["480p", "720p", "1080p"], price: { "480p": 7, "720p": 7, "1080p": 7.7 },
     dur: [4, 15], maxImages: 9, maxAudio: 3, draft: false,
   },
+  // UNVERIFIED: giá 2.0 Fast lấy từ bảng giá BytePlus qua bài viết bên thứ ba, 2.0 Mini chỉ có nguồn bên thứ ba, các thông số khác chưa đối chiếu tài liệu
+  "2.0-fast": {
+    key: "2.0-fast", label: "Seedance 2.0 Fast", apiId: "dreamina-seedance-2-0-fast-260128",
+    resolutions: ["480p", "720p"], price: { "480p": 5.6, "720p": 5.6 },
+    dur: [4, 15], maxImages: 9, maxAudio: 3, draft: false,
+  },
+  "2.0-mini": {
+    key: "2.0-mini", label: "Seedance 2.0 Mini", apiId: "dreamina-seedance-2-0-mini-260615",
+    resolutions: ["480p", "720p"], price: { "480p": 1.75, "720p": 1.75 },
+    dur: [4, 15], maxImages: 9, maxAudio: 3, draft: false,
+  },
+  // UNVERIFIED: Seedance 1.0 chưa có giá và thông số đối chiếu (giá 0 = chưa rõ, không ghi vào sổ chi tiêu)
+  "1.0-pro": {
+    key: "1.0-pro", label: "Seedance 1.0 Pro", apiId: "seedance-1-0-pro-250528",
+    resolutions: ["480p", "720p", "1080p"], price: {},
+    dur: [2, 12], maxImages: 2, maxAudio: 0, draft: false,
+  },
+  "1.0-fast": {
+    key: "1.0-fast", label: "Seedance 1.0 Pro Fast", apiId: "seedance-1-0-pro-fast-251015",
+    resolutions: ["480p", "720p", "1080p"], price: {},
+    dur: [2, 12], maxImages: 2, maxAudio: 0, draft: false,
+  },
 };
 
 /** Cạnh rộng và cao (px) của video đầu ra. Ước tính từ độ phân giải và tỉ lệ. 720p và 480p 16:9 đã khớp thực tế; các tỉ lệ khác chưa đối chiếu (UNVERIFIED). */

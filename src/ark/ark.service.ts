@@ -1,6 +1,7 @@
 import { BadRequestException, HttpException, Injectable, Logger, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
+import { AssetLibService } from "./asset-lib.service";
 import { env } from "../config/env";
 import type { ModelKey, Resolution, TaskStatus } from "../domain/types";
 import { ArkTask } from "../entities";
@@ -11,7 +12,7 @@ import { ARK_MODELS, costFromTokens, costOf, tokensOf } from "./ark.models";
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const CLIP = /^[A-Za-z0-9_-]{1,64}$/;
-const NAME = /^[A-Za-z][A-Za-z0-9]{0,63}$/;
+const NAME = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
 /** Khóa tệp tài sản trên R2 (cùng quy tắc với assets.controller) */
 const KEY = /^assets\/[a-z0-9][a-z0-9-]{0,79}\/[A-Za-z][A-Za-z0-9]{0,63}\/\d{10,16}\.(png|jpg|webp|wav|mp3)$/;
 /** Dịch các lỗi BytePlus hay gặp sang lời dễ hiểu; giữ nguyên văn gốc ở cuối để tra cứu. */
@@ -31,7 +32,12 @@ const IMAGE_SIZE: Record<string, string> = {
  */
 export const IMAGE_MODELS: Record<string, { id: () => string; price: number }> = {
   "5.0-lite": { id: () => env().ark.imageModel, price: 0.035 },
+  // Giá 0 = chưa rõ (tài liệu BytePlus chưa nêu), không ghi tiền vào sổ chi tiêu; đặt mã khác bằng ARK_IMAGE_MODEL_5_5 / _5_0_PRO / _5_0_FLASH
+  "5.5": { id: () => process.env.ARK_IMAGE_MODEL_5_5 || "dola-seedream-5-5-261028", price: 0 },
+  "5.0-pro": { id: () => process.env.ARK_IMAGE_MODEL_5_0_PRO || "dola-seedream-5-0-pro-260628", price: 0 },
+  "5.0-flash": { id: () => process.env.ARK_IMAGE_MODEL_5_0_FLASH || "dola-seedream-5-0-flash-260915", price: 0 },
   "4.5": { id: () => process.env.ARK_IMAGE_MODEL_4_5 || "seedream-4-5-251128", price: 0.04 },
+  "3.0": { id: () => process.env.ARK_IMAGE_MODEL_3_0 || "seedream-3-0-t2i-250415", price: 0 },
   "4.0": { id: () => process.env.ARK_IMAGE_MODEL_4_0 || "seedream-4-0-250828", price: 0.03 },
 };
 const OPEN: TaskStatus[] = ["local_queued", "queued", "running"];
@@ -49,7 +55,7 @@ export class ArkService {
   private readonly log = new Logger("Ark");
   private readonly refreshing = new Set<string>();
 
-  constructor(@InjectRepository(ArkTask) private readonly tasks: Repository<ArkTask>, private readonly storage: StorageService, private readonly usage: UsageService) {}
+  constructor(@InjectRepository(ArkTask) private readonly tasks: Repository<ArkTask>, private readonly storage: StorageService, private readonly usage: UsageService, private readonly lib: AssetLibService) {}
 
   private client() {
     const e = env().ark;
@@ -63,7 +69,7 @@ export class ArkService {
 
   /** @Tên trong prompt thành [Image n] hoặc [Audio n] theo thứ tự đính kèm (tên không có trong danh sách thì giữ nguyên). */
   static mapMentions(prompt: string, images: string[], audios: string[]): string {
-    return prompt.replace(/@([A-Za-z][A-Za-z0-9]*)/g, (m, n: string) => {
+    return prompt.replace(/@([A-Za-z][A-Za-z0-9_]*)/g, (m, n: string) => {
       const i = images.indexOf(n);
       if (i >= 0) return `[Image ${i + 1}]`;
       const a = audios.indexOf(n);
@@ -109,7 +115,9 @@ export class ArkService {
     if (open >= e.maxConcurrency) throw new HttpException(`Đang có ${open} clip chạy, tối đa ${e.maxConcurrency} cùng lúc. Chờ một clip xong rồi gửi tiếp.`, 429);
 
     const text = e.mentionStyle === "bracket" ? ArkService.mapMentions(prompt, images.map((x) => x.name), audios.map((x) => x.name)) : prompt;
-    const sign = (k: string) => this.storage.urlFor(k, 24 * 3600);
+    // Ảnh/audio đã có asset-id (Active) thì gửi asset://ID, còn lại gửi link ký R2
+    const ids = await this.lib.activeIds([...images, ...audios].map((x) => x.key));
+    const sign = (k: string) => (ids.has(k) ? Promise.resolve(`asset://${ids.get(k)}`) : this.storage.urlFor(k, 24 * 3600));
     const body = buildCreateBody({
       model, prompt: text, ratio, resolution: res, duration: dur, draft, generateAudio: input.generateAudio ?? true,
       imageUrls: await Promise.all(images.map((x) => sign(x.key))),

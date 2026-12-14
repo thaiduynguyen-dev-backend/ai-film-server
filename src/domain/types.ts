@@ -23,7 +23,7 @@ export type ClipStatus = "Nháp" | "Sẵn sàng" | "Đang chạy" | "Thành côn
 
 export type TaskStatus = "local_queued" | "queued" | "running" | "succeeded" | "failed" | "expired" | "cancelled";
 
-export type ModelKey = "2.5" | "2.5-flash" | "2.0";
+export type ModelKey = "2.5" | "2.5-flash" | "2.0" | "2.0-fast" | "2.0-mini" | "1.0-pro" | "1.0-fast";
 export type Resolution = "480p" | "720p" | "1080p";
 
 export type PromptBlocks = Record<string, string>;
