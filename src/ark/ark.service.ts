@@ -116,7 +116,9 @@ export class ArkService {
 
     const text = e.mentionStyle === "bracket" ? ArkService.mapMentions(prompt, images.map((x) => x.name), audios.map((x) => x.name)) : prompt;
     // Ảnh/audio đã có asset-id (Active) thì gửi asset://ID, còn lại gửi link ký R2
-    const ids = await this.lib.activeIds([...images, ...audios].map((x) => x.key));
+    // TẠM TẮT asset-id (chưa xác thực doanh nghiệp BytePlus): luôn gửi link ký R2. Bật lại bằng dòng comment bên dưới.
+    // const ids = await this.lib.activeIds([...images, ...audios].map((x) => x.key));
+    const ids = new Map<string, string>();
     const sign = (k: string) => (ids.has(k) ? Promise.resolve(`asset://${ids.get(k)}`) : this.storage.urlFor(k, 24 * 3600));
     const body = buildCreateBody({
       model, prompt: text, ratio, resolution: res, duration: dur, draft, generateAudio: input.generateAudio ?? true,

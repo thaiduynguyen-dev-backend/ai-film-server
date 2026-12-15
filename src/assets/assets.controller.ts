@@ -35,9 +35,12 @@ export class AssetsController {
 
   /** Ảnh/audio vừa tải lên tự vào thư viện asset BytePlus (chạy nền, kết quả xem ở Thư viện). */
   private toLibrary(projectId: string, name: string, r2Key: string, assetType: "Image" | "Audio", user: User | undefined) {
-    if (!this.lib.enabled || name === "Logo") return false; // logo dự án không phải tài sản phim
-    void this.lib.register({ projectId, name, r2Key, assetType, userId: user?.id ?? null }).catch(() => undefined);
-    return true;
+    // TẠM TẮT: chưa xác thực doanh nghiệp BytePlus nên chưa đăng ký asset-id. Muốn bật lại thì bỏ comment ba dòng dưới.
+    // if (!this.lib.enabled || name === "Logo") return false; // logo dự án không phải tài sản phim
+    // void this.lib.register({ projectId, name, r2Key, assetType, userId: user?.id ?? null }).catch(() => undefined);
+    // return true;
+    void projectId; void name; void r2Key; void assetType; void user;
+    return false;
   }
 
   @Post("upload")
