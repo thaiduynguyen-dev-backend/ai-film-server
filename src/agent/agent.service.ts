@@ -54,7 +54,7 @@ const KEEP_RUNS = 50;
 
 const SYSTEM_WRITER = [
   "Bạn là biên kịch phim ngắn dọc 9:16 (microdrama) để dựng bằng AI Seedance.",
-  "Viết bằng tiếng Việt cho phần mô tả, thoại bằng tiếng Anh Mỹ, mỗi câu thoại tối đa 12 từ.",
+  "Viết kịch bản hoàn toàn bằng tiếng Anh Mỹ (tên tài sản dạng PascalCase tiếng Anh như MonkeyKing, TigerMother, không dùng tiếng Việt bỏ dấu; mô tả, hành động, thoại), mỗi câu thoại tối đa 12 từ.",
   "Chỗ mơ hồ thì ghi vào mục CẦN XÁC NHẬN, không tự bịa. Không viết prompt ảnh hay prompt video.",
 ].join("\n");
 
@@ -141,7 +141,8 @@ export class AgentService {
     return run;
   }
 
-  async skillText(id = "kich-ban-seedance-ver-9"): Promise<string> {
+  async skillText(id = ""): Promise<string> {
+    if (!id) return "";
     if (!/^[a-z0-9-]{1,64}$/.test(id)) return "";
     try {
       const t = await readFile(resolve(process.cwd(), `skills/${id}/SKILL.md`), "utf8");
@@ -151,11 +152,25 @@ export class AgentService {
     }
   }
 
+  /**
+   * Một lời gọi Claude ngắn (đồng bộ), dùng cho việc nhỏ như viết prompt ảnh. Model rẻ nhất đã sẵn sàng (ưu tiên Haiku), ghi chi tiêu vào sổ.
+   * Ném lỗi tiếng Việt nếu server chưa có ANTHROPIC_API_KEY.
+   */
+  async complete(o: { system: string; user: string; maxTokens?: number; ref: string; userId?: string | null }): Promise<{ text: string; usd: number | null; model: string }> {
+    const ready = this.catalog().filter((m) => m.provider === "anthropic" && m.ready);
+    const m = ready.find((x) => /haiku/i.test(x.model)) ?? [...ready].sort((a, b) => a.priceOut - b.priceOut)[0];
+    if (!m) throw new BadRequestException("Server chưa có ANTHROPIC_API_KEY nên Agent chưa viết được.");
+    const r = await this.claude(env().agent.anthropicKey, m.model, o.system, o.user);
+    const usd = m.priceIn > 0 || m.priceOut > 0 ? (r.inTok * m.priceIn + r.outTok * m.priceOut) / 1_000_000 : null;
+    if (usd) void this.usage.record({ kind: "agent", model: m.id, usd, inTok: r.inTok, outTok: r.outTok, ref: o.ref, userId: o.userId ?? null });
+    return { text: r.text, usd, model: m.id };
+  }
+
   private async work(run: AgentRun, episodes: number) {
     const a = env().agent;
     const skill = await this.skillText();
     const brief = `Ý tưởng: ${run.idea}\nTỉ lệ: ${run.ratio}\nSố tập cần viết: ${episodes}`;
-    const writerSys = skill ? `${SYSTEM_WRITER}\n\n=== QUY TẮC SKILL KỊCH BẢN ===\n${skill}` : SYSTEM_WRITER;
+    const writerSys = skill ? `${SYSTEM_WRITER}\n\n=== QUY TẮC SKILL ===\n${skill}` : SYSTEM_WRITER;
 
     let draft = await this.step(run, "writer", "Viết kịch bản", writerSys, brief);
     for (let round = 1; round <= a.maxRounds; round++) {

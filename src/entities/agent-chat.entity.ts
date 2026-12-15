@@ -40,7 +40,7 @@ export class AgentChat {
   model: string;
 
   /** Skill nạp cho Agent (mã thư mục trong server/skills); rỗng là không dùng skill */
-  @Column({ type: "varchar", length: 64, default: "kich-ban-seedance-ver-9" })
+  @Column({ type: "varchar", length: 64, default: "" })
   skill: string;
 
   @Column({ type: "simple-json" })

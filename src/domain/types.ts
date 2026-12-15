@@ -8,7 +8,7 @@ export type CharState = { who: string; screen: "L" | "C" | "R"; lh: string; rh: 
 /** Một shot nằm trong prompt của clip (không phải một lần gọi API riêng). */
 export type ShotDef = {
   n: number;
-  start: number;
+  start: number; 
   end: number;
   size: string;
   angle: string; 

@@ -9,9 +9,9 @@ import { Repository } from "typeorm";
 import { env } from "../config/env";
 import { ArkTask, ExportRecord } from "../entities";
 import { StorageService } from "../storage/storage.service";
-
+ 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
-const EP = /^[a-z0-9_-]{1,32}$/;
+const EP = /^[A-Za-z0-9_-]{1,32}$/;
 const SIZES: Record<string, [number, number]> = {
   "9:16": [720, 1280], "16:9": [1280, 720], "1:1": [1024, 1024], "4:3": [1024, 768], "3:4": [768, 1024], "21:9": [1280, 548],
 };

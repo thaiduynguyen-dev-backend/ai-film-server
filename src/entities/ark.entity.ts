@@ -29,7 +29,7 @@ export class ArkTask {
   @Column({ type: "varchar", length: 128, nullable: true })
   arkTaskId: string | null;
 
-  @Column({ type: "varchar", length: 8 })
+  @Column({ type: "varchar", length: 64 })
   modelKey: ModelKey;
 
   /** ID model gửi lên API, ví dụ dreamina-seedance-2-5-260628 */

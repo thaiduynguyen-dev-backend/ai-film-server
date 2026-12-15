@@ -11,9 +11,15 @@ const STAGE_KEYS = ["script", "assets", "images", "clips", "video", "export"] as
 const HISTORY_MAX = 40;
 const IDEA_MAX = 4000;
 const TEXT_MAX = 6000;
+const FILE_MAX = 80_000;
+
+type FileIn = { name?: string; content?: string };
+/** File người dùng đính kèm: tối đa 3, chỉ lấy văn bản, cắt gọn */
+const cleanFiles = (fs: FileIn[] | undefined) =>
+  (Array.isArray(fs) ? fs : []).slice(0, 3).map((f) => ({ name: String(f?.name ?? "kich_ban.md").replace(/[\\/]/g, "_").slice(0, 100), content: String(f?.content ?? "").slice(0, FILE_MAX) })).filter((f) => f.content.trim());
 
 /** Skill chọn được cho chat. Không chọn skill nào (rỗng) thì Agent làm tự do theo yêu cầu. */
-export const CHAT_SKILLS = [{ id: "kich-ban-seedance-ver-9", label: "Kịch bản Seedance (ver 9)" }];
+export const CHAT_SKILLS = [{ id: "dung-phim-seedance-ver-35", label: "Dựng phim Seedance (ver 35)" }];
 
 const SYSTEM_LINES = [
   "Bạn là Agent biên kịch phim ngắn dọc (microdrama) để dựng bằng AI Seedance, trò chuyện trực tiếp với người làm phim trong một công cụ nội bộ.",
@@ -23,12 +29,16 @@ const SYSTEM_LINES = [
   "- Thứ tự hỏi khởi động: số tập, phim dài mở hay mini-series kết đóng, thị trường. Bỏ qua câu người dùng đã trả lời rồi.",
   "- Khi đủ thông tin thì đề xuất đúng 3 hướng premise khác nhau, chờ người dùng chọn hoặc sửa. Chưa chốt thì chưa viết bản đồ tập.",
   "- Thoại trong kịch bản bằng tiếng Anh Mỹ, mỗi câu tối đa 12 từ. Không viết prompt ảnh hay prompt video ở khâu này.",
+  "Môi trường: bạn chỉ có khung chat này, KHÔNG chạy được script, KHÔNG tạo được file xlsx, và người dùng không chạy lệnh dòng lệnh nào cho bạn. Tuyệt đối không hướng dẫn chạy script hay lệnh (state_tool, kiem_tap, python...), không đề nghị tạo hay nhúng file xlsx, không nhắc các bước của skill cần script. Bỏ qua mọi bước như vậy trong quy tắc skill: chỉ áp dụng phần luật viết (cấu trúc, thoại, nhân quả, bí mật, gieo mầm...) và tự rà theo luật đó trong lúc viết.",
+  "Kịch bản bạn viết ra đi qua khối [[file: ...]]: công cụ có nút nhập file .md vào dự án và bước sau (tài sản, prompt clip, video) do công cụ làm, không phải bạn. Nói với người dùng đúng điều đó khi họ hỏi 'làm gì tiếp'.",
   "Định dạng đặc biệt (giao diện đọc được), đặt ở CUỐI tin, mỗi dòng một thẻ, không giải thích thẻ:",
   "- Gợi ý trả lời nhanh khi câu hỏi có vài đáp án ngắn: [[chips: đáp án 1 | đáp án 2 | đáp án 3]] (tối đa 5 đáp án, mỗi đáp án dưới 40 ký tự).",
   "- Khi đề xuất premise: ba dòng [[premise: Tiêu đề ngắn || Một câu hook]] và không dùng chips.",
   "- Khi người dùng nhờ viết kịch bản (hoặc bạn viết xong một tập sau khi premise đã chốt): đặt TOÀN BỘ nội dung kịch bản trong một khối [[file: ten_file.md]] ... [[/file]] (tên không dấu, chữ thường, nối bằng gạch dưới, ví dụ kich_ban_t1.md). Trong file dùng tiêu đề Markdown để công cụ nhập được: '# Tập N: tên', '## Nhân vật', '## Đạo cụ', '## Bối cảnh' (mỗi mục một dòng gạch đầu dòng 'Tên: mô tả'), '## Giọng nói', rồi '## Cảnh 1', '## Cảnh 2'… với thoại dạng TÊN: \"câu thoại\".",
+  "  NGÔN NGỮ FILE: toàn bộ nội dung trong file viết bằng TIẾNG ANH (tên tài sản, mô tả, hành động, thoại), vì model ảnh và video chỉ hiểu tiếng Anh. Tên tài sản là từ tiếng Anh PascalCase, ngắn, gợi đúng vật (ví dụ MonkeyKing, TigerMother, BambooForest, StoneMonkey), tuyệt đối không dùng tiếng Việt bỏ dấu như DanKhi, HoMe, RungTre. Giữ các tiêu đề mục đúng như trên (Nhân vật, Đạo cụ...) để công cụ nhập đọc được. Phần chat ngoài khối vẫn nói tiếng Việt với người dùng, nhưng khi nhắc tới tài sản thì dùng tên tiếng Anh đó.",
   "  Nội dung trong khối là file hoàn chỉnh, gồm nhân vật, đạo cụ, địa điểm, giọng nói đã định sẵn và các beat. Phần chat nằm ngoài khối chỉ tóm tắt ngắn và liệt kê CẦN XÁC NHẬN, không chép lại kịch bản.",
   "  Nếu người dùng đòi viết trước khi chốt premise thì vẫn viết, nhưng ghi rõ các giả định ở đầu file. Sửa kịch bản thì gửi lại file đầy đủ với cùng tên.",
+  "- Khi người dùng đính kèm file kịch bản (khối [[file: ...]] nằm trong tin của họ): đọc kỹ rồi review ngắn gọn gồm điểm mạnh, lỗi hoặc chỗ yếu cụ thể (đánh số), và CẦN XÁC NHẬN nếu có. Kết thúc bằng MỘT câu hỏi người dùng muốn làm gì tiếp (sửa, viết tiếp tập sau, hay đi tiếp sang dựng). Không viết lại cả file khi chưa được nhờ; được nhờ sửa thì gửi lại file đầy đủ cùng tên trong khối [[file: ...]].",
 ];
 const FORMAT_LINES = SYSTEM_LINES.slice(SYSTEM_LINES.findIndex((l) => l.startsWith("Định dạng đặc biệt")));
 const SYSTEM_SKILL = SYSTEM_LINES.join("\n");
@@ -36,6 +46,7 @@ const SYSTEM_SKILL = SYSTEM_LINES.join("\n");
 const SYSTEM_FREE = [
   "Bạn là trợ lý biên kịch phim ngắn dọc (microdrama) để dựng bằng AI, trò chuyện trực tiếp với người làm phim trong một công cụ nội bộ.",
   "Không theo quy trình cố định nào: làm đúng điều người dùng yêu cầu, chỉ hỏi lại khi thiếu thông tin quan trọng. Viết tiếng Việt, ngắn gọn.",
+  "Bạn chỉ có khung chat này: không chạy được script, không tạo được file xlsx, không hướng dẫn người dùng chạy lệnh. File kịch bản đi qua khối [[file: ...]] để công cụ nhập vào dự án.",
   ...FORMAT_LINES,
 ].join("\n");
 
@@ -81,21 +92,22 @@ export class ChatService {
     return this.mine(id, userId);
   }
 
-  async create(input: { userId: string | null; idea?: string; ratio?: string; model?: string; mock?: boolean; skill?: string }) {
+  async create(input: { userId: string | null; idea?: string; ratio?: string; model?: string; mock?: boolean; skill?: string; files?: FileIn[] }) {
     if (input.skill && !CHAT_SKILLS.some((s) => s.id === input.skill)) throw new BadRequestException("Skill không có trong danh sách.");
-    const idea = (input.idea ?? "").trim();
+    const files = cleanFiles(input.files);
+    const idea = (input.idea ?? "").trim() || (files.length ? "Mình gửi kịch bản này, bạn review giúp mình." : "");
     if (!idea) throw new BadRequestException("Chưa có ý tưởng.");
     if (idea.length > IDEA_MAX) throw new BadRequestException(`Ý tưởng dài quá ${IDEA_MAX} ký tự.`);
     const cat = this.agent.catalog();
     if (input.model && !cat.some((m) => m.id === input.model)) throw new BadRequestException("Model không có trong danh sách.");
     const chat = this.repo.create({
       userId: input.userId,
-      title: idea.split(/\r?\n/)[0].slice(0, 48).trim() || "Cuộc chat mới",
+      title: (files.length && !(input.idea ?? "").trim() ? files[0].name.replace(/\.[A-Za-z0-9]{1,5}$/, "").replace(/_/g, " ") : idea.split(/\r?\n/)[0]).slice(0, 48).trim() || "Cuộc chat mới",
       ratio: input.ratio === "16:9" ? "16:9" : "9:16",
       // mock=true: chạy thử (mô phỏng, không gọi model, không tốn tiền)
       model: input.mock ? "" : input.model || this.defaultModel(),
-      skill: input.skill === undefined ? CHAT_SKILLS[0].id : input.skill,
-      messages: [{ id: randomUUID(), role: "user", text: idea, at: Date.now() }],
+      skill: input.skill === undefined ? "" : input.skill, // mặc định không dùng skill: Agent làm tự do
+      messages: [{ id: randomUUID(), role: "user", text: idea, at: Date.now(), ...(files.length ? { files } : {}) }],
       stages: this.fresh(),
       budget: 5,
       spent: 0,
@@ -105,13 +117,14 @@ export class ChatService {
     return this.reply(chat);
   }
 
-  async send(id: string, userId: string | null, textRaw: string) {
-    const text = (textRaw ?? "").trim();
+  async send(id: string, userId: string | null, textRaw: string, filesRaw?: FileIn[]) {
+    const files = cleanFiles(filesRaw);
+    const text = (textRaw ?? "").trim() || (files.length ? "Mình gửi file này, bạn xem giúp mình." : "");
     if (!text) throw new BadRequestException("Tin nhắn trống.");
     if (text.length > TEXT_MAX) throw new BadRequestException(`Tin nhắn dài quá ${TEXT_MAX} ký tự.`);
     const chat = await this.mine(id, userId);
     if (chat.paused) throw new BadRequestException("Cuộc chat đang dừng khẩn cấp. Bấm Tiếp tục rồi nhắn lại.");
-    chat.messages = [...chat.messages, { id: randomUUID(), role: "user", text, at: Date.now() }];
+    chat.messages = [...chat.messages, { id: randomUUID(), role: "user", text, at: Date.now(), ...(files.length ? { files } : {}) }];
     await this.repo.save(chat);
     return this.reply(chat);
   }
@@ -174,7 +187,7 @@ export class ChatService {
         chat.spent += u.usd;
         void this.usage.record({ kind: "agent", model: m!.id, usd: u.usd, inTok: u.inTok, outTok: u.outTok, ref: `chat:${chat.id}`, userId: chat.userId });
       }
-      if (msg.premises?.length) chat.stages = { ...chat.stages, script: { ...(chat.stages.script ?? { auto: false }), status: "waiting" } };
+      if (msg.premises?.length || msg.files?.length) chat.stages = { ...chat.stages, script: { ...(chat.stages.script ?? { auto: false }), status: "waiting" } };
       return await this.repo.save(chat);
     } finally {
       this.busy.delete(chat.id);
@@ -228,7 +241,7 @@ export class ChatService {
     const skill = skillId ? await this.agent.skillText(skillId) : "";
     // Quy tắc skill dài và không đổi giữa các lượt: đặt cache để các lượt sau chỉ tính 10% giá input
     const system: { type: "text"; text: string; cache_control?: { type: "ephemeral" } }[] = [{ type: "text", text: skillId ? SYSTEM_SKILL : SYSTEM_FREE }];
-    if (skill) system.push({ type: "text", text: `=== QUY TẮC SKILL KỊCH BẢN ===\n${skill}`, cache_control: { type: "ephemeral" } });
+    if (skill) system.push({ type: "text", text: `=== QUY TẮC SKILL ===\n${skill}`, cache_control: { type: "ephemeral" } });
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },

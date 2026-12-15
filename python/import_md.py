@@ -215,6 +215,23 @@ def run(a):
     for nm, d in places:
         asset(nm, "Địa điểm", d)
 
+    # Tự nối tài sản vào cảnh: tên xuất hiện trong tiêu đề, mô tả hoặc thoại của cảnh (tên gốc, tên ghép, hoặc từng từ của tên tách chữ)
+    def variants(a):
+        orig = next((p["usedFor"] for p in plans if p["name"] == a["name"] and p["usedFor"]), "")
+        split = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", a["name"])
+        return {fold(x) for x in (orig, split, a["name"]) if x and len(x) >= 3}
+
+    for b in beats:
+        hay = " " + re.sub(r"[^a-z0-9]+", " ", fold(" ".join([b["scene"], b["text"]] + [d["speaker"] + " " + d["quote"] for d in b["dialogs"]]))) + " "
+        hits = []
+        for a in assets:
+            for v in variants(a):
+                vv = re.sub(r"[^a-z0-9]+", " ", v).strip()
+                if vv and f" {vv} " in hay:
+                    hits.append(a["name"])
+                    break
+        b["enter"] = hits
+
     voice_plans = [{"name": f"{i}Voice", "who": i, "desc": "", "sample": "", "state": ""} for i in char_ids]
     for nm, d in voices:
         i = resolve(nm.replace("Voice", "").replace("voice", ""))
