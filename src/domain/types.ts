@@ -11,7 +11,7 @@ export type ShotDef = {
   start: number;
   end: number;
   size: string;
-  angle: string;
+  angle: string; 
   move: string;
   station: string;
   action: string;
