@@ -26,25 +26,43 @@ def _cells(row):
     return ["" if v is None else str(v).strip() for v in row]
 
 
+# File xuất bởi bản skill tiếng Anh (ví dụ v43) dùng tên tab và tên cột tiếng Anh: đổi về tên tiếng Việt để dùng chung một đường đọc.
+EN_HEAD = {"Ep": "Tập", "Scene": "Cảnh", "Line code": "Mã dòng", "Type": "Loại", "Speaker": "Người nói", "Channel": "Kênh",
+           "Delivery": "Cách nói", "Content": "Nội dung", "Continuation": "Nối tiếp"}
+EN_KIND = {"Scene": "Cảnh", "Action": "Hành động", "Dialogue": "Thoại", "On-screen text": "Chữ"}
+EN_TYPE = {"Character": "Nhân vật", "Prop": "Đạo cụ", "Document": "Đạo cụ", "Location": "Địa điểm"}
+EN_RISK = {"Low": "Thấp", "Medium": "Trung bình", "High": "Cao"}
+
+
+def sheet_of(wb, *names):
+    for n in names:
+        if n in wb.sheetnames:
+            return n
+    return None
+
+
 def read_parsed(wb):
     """Tab 'Kịch bản tách': Tập, Cảnh, Mã dòng, Loại, Người nói, Kênh, Cách nói, Nội dung, Nối tiếp."""
-    if "Kịch bản tách" not in wb.sheetnames:
+    sn = sheet_of(wb, "Kịch bản tách", "Parsed script")
+    if not sn:
         return []
     rows, hdr = [], None
-    for r in wb["Kịch bản tách"].iter_rows(values_only=True):
+    for r in wb[sn].iter_rows(values_only=True):
         c = _cells(r)
-        if c and c[0] == "Tập":
-            hdr = c
+        if c and c[0] in ("Tập", "Ep"):
+            hdr = [EN_HEAD.get(h, h) for h in c]
             continue
         if hdr and c and c[0].isdigit():
-            rows.append(dict(zip(hdr, c)))
+            d = dict(zip(hdr, c))
+            d["Loại"] = EN_KIND.get(d.get("Loại", ""), d.get("Loại", ""))
+            rows.append(d)
     return rows
 
 
 def episodes_of(wb, parsed):
     eps = set()
     for s in wb.sheetnames:
-        m = re.fullmatch(r"Prompt video T(\d+)", s)
+        m = re.fullmatch(r"(?:Prompt video|Video prompt) T(\d+)", s)
         if m:
             eps.add(int(m.group(1)))
     for r in parsed:
@@ -76,8 +94,8 @@ def build_beats(parsed, tap):
 
 
 def read_prompts(wb, tap, KP):
-    name = f"Prompt video T{tap}"
-    if name not in wb.sheetnames:
+    name = sheet_of(wb, f"Prompt video T{tap}", f"Video prompt T{tap}")
+    if not name:
         return []
     ws = wb[name]
     head = {}
@@ -114,15 +132,18 @@ def read_prompts(wb, tap, KP):
             if len(parts) >= 3 and re.fullmatch(r"S\d+", parts[0]):
                 shots.append({"id": parts[0], "time": parts[1], "frame": parts[2],
                               "station": parts[3] if len(parts) > 3 else "", "move": parts[4] if len(parts) > 4 else ""})
-        first = col(row, "Ảnh đầu")
+        first = col(row, "Ảnh đầu", "First image")
         out.append({
-            "clip": clip, "scene": col(row, "Cảnh"), "seconds": num(col(row, "Thời lượng")),
-            "shotCount": int(num(col(row, "Số shot"))), "refs": csv(col(row, "Tham chiếu")), "audio": csv(col(row, "Audio")),
-            "firstFrame": "" if first.lower() in ("không", "khong", "none") else first,
+            "clip": clip, "scene": col(row, "Cảnh", "Scene"), "seconds": num(col(row, "Thời lượng", "Duration")),
+            "shotCount": int(num(col(row, "Số shot", "Shots"))), "refs": csv(col(row, "Tham chiếu", "Attached references")),
+            "audio": csv(col(row, "Audio", "Attached audio")),
+            "firstFrame": "" if re.match(r"(không|khong|none)\b", first.lower()) else first,
             "shots": shots, "prompt": prompt, "chars": len(prompt), "blocks": split_blocks(prompt, KP) if prompt else {},
-            "dialogue": col(row, "Thoại"), "startState": col(row, "Trạng thái đầu"), "endState": col(row, "Trạng thái cuối"),
-            "review": col(row, "Phản biện"), "warning": col(row, "Rủi ro còn mở", "Cảnh báo"), "risk": col(row, "Mức rủi ro"),
-            "rule": col(row, "Quy tắc"),
+            "dialogue": col(row, "Thoại", "Dialogue"), "startState": col(row, "Trạng thái đầu", "Clip start state"),
+            "endState": col(row, "Trạng thái cuối", "Clip end state"),
+            "review": col(row, "Phản biện", "Critique"), "warning": col(row, "Rủi ro còn mở", "Cảnh báo", "Open risk"),
+            "risk": EN_RISK.get(col(row, "Mức rủi ro", "Risk level"), col(row, "Mức rủi ro", "Risk level")),
+            "rule": col(row, "Quy tắc", "Rule"),
         })
     return out
 
@@ -143,47 +164,57 @@ def split_blocks(text, KP=None):
 
 def read_plans(wb):
     imgs, voices = [], []
-    if "Ảnh tham chiếu" in wb.sheetnames:
+    sn = sheet_of(wb, "Ảnh tham chiếu", "Images")
+    if sn:
         hdr = None
-        for row in wb["Ảnh tham chiếu"].iter_rows(values_only=True):
+        for row in wb[sn].iter_rows(values_only=True):
             c = _cells(row)
             if c and c[0] == "STT":
                 hdr = c
                 continue
             if hdr and len(c) > 2 and c[2]:
                 d = dict(zip(hdr, c))
-                imgs.append({"type": d.get("Loại", ""), "name": d.get("Tên asset", ""), "usedFor": d.get("Đính kèm khi tạo", ""),
-                             "prompt": d.get("Prompt ảnh (EN)", ""), "ratio": d.get("Tỉ lệ", ""), "status": d.get("Trạng thái", "")})
-    if "Voice tham chiếu" in wb.sheetnames:
+                st = d.get("Trạng thái", d.get("Status", ""))
+                if st.lower() in ("not used", "không dùng"):
+                    continue
+                t = d.get("Loại", d.get("Type", ""))
+                imgs.append({"type": EN_TYPE.get(t, t), "name": d.get("Tên asset", d.get("Asset name", "")),
+                             "usedFor": d.get("Đính kèm khi tạo", d.get("Attach when creating", "")),
+                             "prompt": d.get("Prompt ảnh (EN)", d.get("Image prompt (EN)", "")), "ratio": d.get("Tỉ lệ", d.get("Ratio", "")), "status": st})
+    sn = sheet_of(wb, "Voice tham chiếu", "Voices")
+    if sn:
         hdr = None
-        for row in wb["Voice tham chiếu"].iter_rows(values_only=True):
+        for row in wb[sn].iter_rows(values_only=True):
             c = _cells(row)
-            if c and c[0] == "Tên audio":
+            if c and c[0] in ("Tên audio", "Audio name"):
                 hdr = c
                 continue
             if hdr and c and c[0]:
                 d = dict(zip(hdr, c))
-                voices.append({"name": d.get("Tên audio", ""), "who": d.get("Nhân vật", ""),
-                               "desc": next((v for k, v in d.items() if k.startswith("Mô tả giọng")), ""),
-                               "sample": d.get("Câu thoại mẫu (EN)", ""), "state": d.get("Trạng thái", "")})
+                voices.append({"name": d.get("Tên audio", d.get("Audio name", "")), "who": d.get("Nhân vật", d.get("Character", "")),
+                               "desc": next((v for k, v in d.items() if k.startswith(("Mô tả giọng", "Voice description"))), ""),
+                               "sample": d.get("Câu thoại mẫu (EN)", d.get("Sample line (EN)", "")), "state": d.get("Trạng thái", d.get("Status", ""))})
     return imgs, voices
 
 
 def read_questions(wb):
     """Tab 'Báo cáo đầu vào': STT, Loại, Nội dung cần xác nhận, Mặc định đề xuất, Trả lời, Trạng thái."""
-    if "Báo cáo đầu vào" not in wb.sheetnames:
+    sn = sheet_of(wb, "Báo cáo đầu vào", "Input report")
+    if not sn:
         return []
     qs, hdr = [], None
-    for row in wb["Báo cáo đầu vào"].iter_rows(values_only=True):
+    for row in wb[sn].iter_rows(values_only=True):
         c = _cells(row)
         if c and c[0] == "STT":
             hdr = c
             continue
         if hdr and c and c[0].isdigit():
             d = dict(zip(hdr, c))
-            q = d.get("Nội dung cần xác nhận", "")
-            dflt = d.get("Mặc định đề xuất", "")
-            qs.append({"id": int(c[0]), "q": f"[{d.get('Loại', '')}] {q}" + (f" (Mặc định: {dflt})" if dflt else "")})
+            if d.get("Status", "").lower() == "answered":
+                continue  # bản tiếng Anh: câu đã trả lời thì không đưa vào danh sách cần xác nhận
+            q = d.get("Nội dung cần xác nhận", d.get("To confirm", ""))
+            dflt = d.get("Mặc định đề xuất", d.get("Proposed default", ""))
+            qs.append({"id": int(c[0]), "q": f"[{d.get('Loại', d.get('Type', ''))}] {q}" + (f" (Mặc định: {dflt})" if dflt else "")})
     return qs
 
 
@@ -237,12 +268,12 @@ def run(a):
         fail(f"Không nạp được openpyxl: {e}")
 
     wb = load_workbook(a.xlsx, data_only=True)
-    if "Kịch bản tách" not in wb.sheetnames and any(re.fullmatch(r"Kịch bản T\d+", n) for n in wb.sheetnames):
+    if not sheet_of(wb, "Kịch bản tách", "Parsed script") and any(re.fullmatch(r"Kịch bản T\d+", n) for n in wb.sheetnames):
         fail("File này do skill đời cũ (ver 9) tạo (có tab 'Kịch bản T{N}'), tool không còn hỗ trợ. Nhập file do skill dựng phim ver 35 xuất.")
     parsed = read_parsed(wb)
     taps = episodes_of(wb, parsed)
     if not taps:
-        fail("File xlsx không có tab 'Prompt video T{N}' hoặc 'Kịch bản tách'. Chạy skill dựng phim ver 35 để ra file này.")
+        fail("File xlsx không có tab 'Prompt video T{N}' (hoặc 'Video prompt T{N}') hay 'Kịch bản tách' (hoặc 'Parsed script'). Chạy skill dựng phim ver 35 để ra file này.")
     tap = a.tap if a.tap in taps else taps[-1]
 
     beats, heads = build_beats(parsed, tap)
@@ -259,6 +290,14 @@ def run(a):
                 break
         b.pop("_h", None)
 
+    # Bản tiếng Anh ghi người nói bằng chữ hoa (ELENA) còn tài sản là Elena: đổi về đúng tên tài sản
+    by_up = {i["name"].upper(): i["name"] for i in imgs if i["type"] == "Nhân vật" and i["name"]}
+    for r in parsed:
+        if r.get("Người nói"):
+            r["Người nói"] = by_up.get(r["Người nói"].upper(), r["Người nói"])
+    for b in beats:
+        for dlg in b["dialogs"]:
+            dlg["speaker"] = by_up.get(dlg["speaker"].upper(), dlg["speaker"])
     chars = []
     for r in parsed:
         n = r.get("Người nói", "")
@@ -266,7 +305,7 @@ def run(a):
             chars.append(n)
 
     no_check = bool(getattr(a, "no_check", False))
-    items = [] if no_check else (run_check(os.path.abspath(a.skills), prompts) if prompts else [])
+    items = [] if no_check else (run_check(os.path.abspath(a.skills), [p for p in prompts if p["blocks"]]) if prompts else [])
     ver = "" if no_check else (re.search(r"ver-(\d+)", skills.replace("\\", "/")) or [None, ""])[1]
     title = next((h for h in heads.values() if h), f"Tập {tap}")
 
