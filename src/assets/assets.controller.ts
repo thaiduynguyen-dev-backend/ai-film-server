@@ -9,7 +9,7 @@ const MAX_BYTES = 30 * 1024 * 1024; // giới hạn của BytePlus: mỗi ảnh 
 const MAX_AUDIO_BYTES = 15 * 1024 * 1024; // giới hạn của BytePlus: mỗi audio tham chiếu tối đa 15 MB (wav hoặc mp3)
 const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const NAME = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;           // CamelCase không dấu, trùng tên file (quy ước skill)
-const KEY = /^assets\/[a-z0-9][a-z0-9-]{0,79}\/[A-Za-z][A-Za-z0-9]{0,63}\/\d{10,16}\.(png|jpg|webp|wav|mp3)$/;
+const KEY = /^assets\/[a-z0-9][a-z0-9-]{0,79}\/[A-Za-z][A-Za-z0-9_]{0,63}\/\d{10,16}\.(png|jpg|webp|wav|mp3)$/;
 
 /** Nhận dạng định dạng ảnh theo nội dung tệp (không tin vào tên hay Content-Type do client gửi). */
 function sniff(b: Buffer): { ext: "png" | "jpg" | "webp"; type: string } | null {

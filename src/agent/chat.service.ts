@@ -7,7 +7,7 @@ import { AgentChat, type ChatMsg, type StageState } from "../entities/agent-chat
 import { UsageService } from "../usage/usage.service";
 import { AgentService } from "./agent.service";
 
-const STAGE_KEYS = ["script", "assets", "images", "clips", "video", "export"] as const;
+const STAGE_KEYS = ["script", "clips", "export"] as const;
 const HISTORY_MAX = 40;
 const IDEA_MAX = 4000;
 const TEXT_MAX = 6000;

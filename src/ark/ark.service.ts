@@ -14,7 +14,7 @@ const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const CLIP = /^[A-Za-z0-9_-]{1,64}$/;
 const NAME = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
 /** Khóa tệp tài sản trên R2 (cùng quy tắc với assets.controller) */
-const KEY = /^assets\/[a-z0-9][a-z0-9-]{0,79}\/[A-Za-z][A-Za-z0-9]{0,63}\/\d{10,16}\.(png|jpg|webp|wav|mp3)$/;
+const KEY = /^assets\/[a-z0-9][a-z0-9-]{0,79}\/[A-Za-z][A-Za-z0-9_]{0,63}\/\d{10,16}\.(png|jpg|webp|wav|mp3)$/;
 /** Dịch các lỗi BytePlus hay gặp sang lời dễ hiểu; giữ nguyên văn gốc ở cuối để tra cứu. */
 export function friendlyArkError(msg: string): string {
   const au = /audio total duration[^.]*?less than or equal to ([\d.]+)/i.exec(msg);
